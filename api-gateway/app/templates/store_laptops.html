@@ -1,0 +1,78 @@
+{% extends 'store_base.html' %}
+
+{% block title %}Laptops - TechStore{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <!-- Filter Sidebar -->
+        <div class="col-lg-3 mb-4">
+            <div class="card shadow-sm border-0 rounded-4">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-4"><i class="bi bi-funnel me-2"></i>Filters</h5>
+                    <form method="get">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Search</label>
+                            <input type="text" name="q" class="form-control" placeholder="Product name..." value="{{ q }}">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Brand</label>
+                            <select name="brand" class="form-select">
+                                <option value="">All Brands</option>
+                                {% for brand in brands %}
+                                <option value="{{ brand }}" {% if selected_brand == brand %}selected{% endif %}>{{ brand }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary-custom w-100">Apply</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Products Grid -->
+        <div class="col-lg-9">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="fw-bold mb-0"><i class="bi bi-laptop me-2 text-primary"></i>Laptops</h2>
+                <span class="text-muted">{{ laptops|length }} products</span>
+            </div>
+            <div class="row g-4">
+                {% for laptop in laptops %}
+                <div class="col-6 col-md-4">
+                    <div class="product-card h-100">
+                        <a href="{% url 'store_laptop_detail' laptop.id %}">
+                            <img src="{{ laptop.image_url|default:'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=400' }}" class="product-img" alt="{{ laptop.name }}">
+                        </a>
+                        <div class="card-body p-3">
+                            <span class="stock-badge {% if laptop.stock > 0 %}in-stock{% else %}out-stock{% endif %} mb-2">
+                                {% if laptop.stock > 0 %}{{ laptop.stock }} in stock{% else %}Out of Stock{% endif %}
+                            </span>
+                            <h6 class="product-title mb-1">{{ laptop.name }}</h6>
+                            <p class="text-muted small mb-1">{{ laptop.brand }} - {{ laptop.processor }}</p>
+                            <p class="text-muted small mb-2">{{ laptop.ram }} / {{ laptop.storage }}</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="product-price">${{ laptop.price|floatformat:0 }}</span>
+                                {% if customer and laptop.stock > 0 %}
+                                <form method="post" action="{% url 'store_add_to_cart' %}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="product_id" value="{{ laptop.id }}">
+                                    <input type="hidden" name="product_type" value="laptop">
+                                    <input type="hidden" name="next" value="{% url 'store_laptops' %}">
+                                    <button type="submit" class="btn btn-primary-custom btn-sm"><i class="bi bi-cart-plus"></i></button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12 text-center py-5">
+                    <i class="bi bi-laptop display-1 text-muted"></i>
+                    <p class="text-muted mt-3">No products found</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

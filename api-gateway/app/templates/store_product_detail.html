@@ -1,0 +1,144 @@
+{% extends 'store_base.html' %}
+
+{% block title %}{{ product.name }} - TechStore{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'store_home' %}">Home</a></li>
+            {% if product_type == 'laptop' %}
+            <li class="breadcrumb-item"><a href="{% url 'store_laptops' %}">Laptops</a></li>
+            {% else %}
+            <li class="breadcrumb-item"><a href="{% url 'store_mobiles' %}">Mobiles</a></li>
+            {% endif %}
+            <li class="breadcrumb-item active">{{ product.name }}</li>
+        </ol>
+    </nav>
+
+    <div class="row g-5">
+        <!-- Product Image -->
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                <img src="{{ product.image_url|default:'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=600' }}" class="img-fluid" alt="{{ product.name }}">
+            </div>
+        </div>
+
+        <!-- Product Info -->
+        <div class="col-lg-7">
+            <span class="stock-badge {% if product.stock > 0 %}in-stock{% else %}out-stock{% endif %} mb-3">
+                {% if product.stock > 0 %}{{ product.stock }} in stock{% else %}Out of Stock{% endif %}
+            </span>
+            <h1 class="fw-bold mb-2">{{ product.name }}</h1>
+            <p class="text-muted fs-5 mb-4">{{ product.brand }}</p>
+
+            <div class="h2 text-primary fw-bold mb-4">${{ product.price|floatformat:0 }}</div>
+
+            <!-- Specs -->
+            <div class="card border-0 bg-light rounded-4 p-4 mb-4">
+                <h5 class="fw-bold mb-3"><i class="bi bi-cpu me-2"></i>Specifications</h5>
+                <div class="row g-3">
+                    <div class="col-6">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-cpu text-primary me-2"></i>
+                            <div>
+                                <small class="text-muted d-block">Processor</small>
+                                <strong>{{ product.processor }}</strong>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-memory text-primary me-2"></i>
+                            <div>
+                                <small class="text-muted d-block">RAM</small>
+                                <strong>{{ product.ram }}</strong>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-device-ssd text-primary me-2"></i>
+                            <div>
+                                <small class="text-muted d-block">Storage</small>
+                                <strong>{{ product.storage }}</strong>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-display text-primary me-2"></i>
+                            <div>
+                                <small class="text-muted d-block">Screen</small>
+                                <strong>{{ product.screen_size }}</strong>
+                            </div>
+                        </div>
+                    </div>
+                    {% if product_type == 'laptop' and product.graphics %}
+                    <div class="col-6">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-gpu-card text-primary me-2"></i>
+                            <div>
+                                <small class="text-muted d-block">Graphics</small>
+                                <strong>{{ product.graphics }}</strong>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% if product_type == 'mobile' %}
+                    <div class="col-6">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-camera text-primary me-2"></i>
+                            <div>
+                                <small class="text-muted d-block">Camera</small>
+                                <strong>{{ product.camera }}</strong>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-battery-full text-primary me-2"></i>
+                            <div>
+                                <small class="text-muted d-block">Battery</small>
+                                <strong>{{ product.battery }}</strong>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if product.description %}
+            <div class="mb-4">
+                <h5 class="fw-bold mb-3"><i class="bi bi-info-circle me-2"></i>Description</h5>
+                <p class="text-muted">{{ product.description }}</p>
+            </div>
+            {% endif %}
+
+            <!-- Add to Cart -->
+            {% if customer %}
+                {% if product.stock > 0 %}
+                <form method="post" action="{% url 'store_add_to_cart' %}" class="d-flex gap-3">
+                    {% csrf_token %}
+                    <input type="hidden" name="product_id" value="{{ product.id }}">
+                    <input type="hidden" name="product_type" value="{{ product_type }}">
+                    <input type="hidden" name="next" value="{% url 'store_cart' %}">
+                    <input type="number" name="quantity" value="1" min="1" max="{{ product.stock }}" class="form-control" style="width:100px">
+                    <button type="submit" class="btn btn-primary-custom btn-lg flex-grow-1">
+                        <i class="bi bi-cart-plus me-2"></i>Add to Cart
+                    </button>
+                </form>
+                {% else %}
+                <button class="btn btn-secondary btn-lg w-100" disabled>
+                    <i class="bi bi-x-circle me-2"></i>Out of Stock
+                </button>
+                {% endif %}
+            {% else %}
+            <a href="{% url 'store_login' %}" class="btn btn-primary-custom btn-lg w-100">
+                <i class="bi bi-box-arrow-in-right me-2"></i>Sign in to purchase
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

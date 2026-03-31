@@ -1,0 +1,65 @@
+{% extends 'staff_base.html' %}
+
+{% block page_title %}{% if action == 'add' %}Add New Laptop{% else %}Edit Laptop{% endif %}{% endblock %}
+
+{% block content %}
+<div class="card-custom p-4">
+    <form method="post">
+        {% csrf_token %}
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label fw-semibold">Product Name *</label>
+                <input type="text" name="name" class="form-control" value="{{ laptop.name }}" required>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-semibold">Brand *</label>
+                <input type="text" name="brand" class="form-control" value="{{ laptop.brand }}" required placeholder="Apple, Dell, Lenovo...">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-semibold">Processor *</label>
+                <input type="text" name="processor" class="form-control" value="{{ laptop.processor }}" required placeholder="Intel Core i7-1365U">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-semibold">RAM *</label>
+                <input type="text" name="ram" class="form-control" value="{{ laptop.ram }}" required placeholder="16GB DDR5">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-semibold">Storage *</label>
+                <input type="text" name="storage" class="form-control" value="{{ laptop.storage }}" required placeholder="512GB SSD">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">Screen Size *</label>
+                <input type="text" name="screen_size" class="form-control" value="{{ laptop.screen_size }}" required placeholder="15.6 inch FHD">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">Graphics</label>
+                <input type="text" name="graphics" class="form-control" value="{{ laptop.graphics }}" placeholder="NVIDIA RTX 4050">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">Price (USD) *</label>
+                <input type="number" name="price" class="form-control" value="{{ laptop.price }}" required>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">Stock *</label>
+                <input type="number" name="stock" class="form-control" value="{{ laptop.stock|default:0 }}" required min="0">
+            </div>
+            <div class="col-12">
+                <label class="form-label fw-semibold">Image URL</label>
+                <input type="url" name="image_url" class="form-control" value="{{ laptop.image_url }}" placeholder="https://...">
+            </div>
+            <div class="col-12">
+                <label class="form-label fw-semibold">Description</label>
+                <textarea name="description" class="form-control" rows="3">{{ laptop.description }}</textarea>
+            </div>
+        </div>
+        <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary-custom">
+                <i class="bi bi-check-lg me-2"></i>{% if action == 'add' %}Add{% else %}Update{% endif %}
+            </button>
+            <a href="{% url 'staff_laptops' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-x-lg me-2"></i>Cancel
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}
