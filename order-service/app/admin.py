@@ -14,5 +14,5 @@ class OrderAdmin(admin.ModelAdmin):
 
 @admin.register(OrderItem)
 class OrderItemAdmin(admin.ModelAdmin):
-    list_display = ['id', 'order', 'product_type', 'product_name', 'quantity', 'price']
-    list_filter = ['product_type']
+    list_display = ['id', 'order', 'product_name', 'quantity', 'price']
+    list_filter = ['order']

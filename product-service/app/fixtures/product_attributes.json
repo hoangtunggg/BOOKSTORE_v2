@@ -1,0 +1,44 @@
+[
+  {"model": "app.productattribute", "pk": 1, "fields": {"product": 1, "attribute_name": "Chip", "attribute_value": "Apple A17 Pro", "sort_order": 1}},
+  {"model": "app.productattribute", "pk": 2, "fields": {"product": 1, "attribute_name": "RAM", "attribute_value": "8GB", "sort_order": 2}},
+  {"model": "app.productattribute", "pk": 3, "fields": {"product": 1, "attribute_name": "Bộ nhớ", "attribute_value": "256GB", "sort_order": 3}},
+  {"model": "app.productattribute", "pk": 4, "fields": {"product": 1, "attribute_name": "Màn hình", "attribute_value": "6.7 inch Super Retina XDR", "sort_order": 4}},
+  {"model": "app.productattribute", "pk": 5, "fields": {"product": 1, "attribute_name": "Camera", "attribute_value": "48MP + 12MP + 12MP", "sort_order": 5}},
+  {"model": "app.productattribute", "pk": 6, "fields": {"product": 1, "attribute_name": "Pin", "attribute_value": "4422mAh", "sort_order": 6}},
+  
+  {"model": "app.productattribute", "pk": 7, "fields": {"product": 2, "attribute_name": "Chip", "attribute_value": "Snapdragon 8 Gen 3", "sort_order": 1}},
+  {"model": "app.productattribute", "pk": 8, "fields": {"product": 2, "attribute_name": "RAM", "attribute_value": "12GB", "sort_order": 2}},
+  {"model": "app.productattribute", "pk": 9, "fields": {"product": 2, "attribute_name": "Bộ nhớ", "attribute_value": "512GB", "sort_order": 3}},
+  {"model": "app.productattribute", "pk": 10, "fields": {"product": 2, "attribute_name": "Màn hình", "attribute_value": "6.8 inch Dynamic AMOLED 2X", "sort_order": 4}},
+  {"model": "app.productattribute", "pk": 11, "fields": {"product": 2, "attribute_name": "Camera", "attribute_value": "200MP + 12MP + 50MP + 10MP", "sort_order": 5}},
+  
+  {"model": "app.productattribute", "pk": 12, "fields": {"product": 5, "attribute_name": "Chip", "attribute_value": "Apple M3 Pro", "sort_order": 1}},
+  {"model": "app.productattribute", "pk": 13, "fields": {"product": 5, "attribute_name": "RAM", "attribute_value": "18GB", "sort_order": 2}},
+  {"model": "app.productattribute", "pk": 14, "fields": {"product": 5, "attribute_name": "SSD", "attribute_value": "512GB", "sort_order": 3}},
+  {"model": "app.productattribute", "pk": 15, "fields": {"product": 5, "attribute_name": "Màn hình", "attribute_value": "14.2 inch Liquid Retina XDR", "sort_order": 4}},
+  {"model": "app.productattribute", "pk": 16, "fields": {"product": 5, "attribute_name": "Pin", "attribute_value": "Lên đến 17 giờ", "sort_order": 5}},
+  
+  {"model": "app.productattribute", "pk": 17, "fields": {"product": 6, "attribute_name": "CPU", "attribute_value": "Intel Core i7-13700H", "sort_order": 1}},
+  {"model": "app.productattribute", "pk": 18, "fields": {"product": 6, "attribute_name": "RAM", "attribute_value": "16GB DDR5", "sort_order": 2}},
+  {"model": "app.productattribute", "pk": 19, "fields": {"product": 6, "attribute_name": "SSD", "attribute_value": "512GB NVMe", "sort_order": 3}},
+  {"model": "app.productattribute", "pk": 20, "fields": {"product": 6, "attribute_name": "Màn hình", "attribute_value": "15.6 inch OLED 3.5K", "sort_order": 4}},
+  {"model": "app.productattribute", "pk": 21, "fields": {"product": 6, "attribute_name": "GPU", "attribute_value": "Intel Iris Xe", "sort_order": 5}},
+  
+  {"model": "app.productattribute", "pk": 22, "fields": {"product": 8, "attribute_name": "CPU", "attribute_value": "Intel Core i9-14900HX", "sort_order": 1}},
+  {"model": "app.productattribute", "pk": 23, "fields": {"product": 8, "attribute_name": "RAM", "attribute_value": "32GB DDR5", "sort_order": 2}},
+  {"model": "app.productattribute", "pk": 24, "fields": {"product": 8, "attribute_name": "GPU", "attribute_value": "NVIDIA RTX 4070 8GB", "sort_order": 3}},
+  {"model": "app.productattribute", "pk": 25, "fields": {"product": 8, "attribute_name": "Màn hình", "attribute_value": "16 inch QHD+ 240Hz", "sort_order": 4}},
+  
+  {"model": "app.productattribute", "pk": 26, "fields": {"product": 10, "attribute_name": "Chất liệu", "attribute_value": "Cotton AIRism", "sort_order": 1}},
+  {"model": "app.productattribute", "pk": 27, "fields": {"product": 10, "attribute_name": "Kiểu dáng", "attribute_value": "Regular Fit", "sort_order": 2}},
+  {"model": "app.productattribute", "pk": 28, "fields": {"product": 10, "attribute_name": "Size", "attribute_value": "S, M, L, XL, XXL", "sort_order": 3}},
+  
+  {"model": "app.productattribute", "pk": 29, "fields": {"product": 14, "attribute_name": "Dung tích", "attribute_value": "7.3 lít", "sort_order": 1}},
+  {"model": "app.productattribute", "pk": 30, "fields": {"product": 14, "attribute_name": "Công suất", "attribute_value": "2225W", "sort_order": 2}},
+  {"model": "app.productattribute", "pk": 31, "fields": {"product": 14, "attribute_name": "Công nghệ", "attribute_value": "Rapid Air", "sort_order": 3}},
+  
+  {"model": "app.productattribute", "pk": 32, "fields": {"product": 20, "attribute_name": "Loại", "attribute_value": "Over-ear Wireless", "sort_order": 1}},
+  {"model": "app.productattribute", "pk": 33, "fields": {"product": 20, "attribute_name": "Pin", "attribute_value": "30 giờ", "sort_order": 2}},
+  {"model": "app.productattribute", "pk": 34, "fields": {"product": 20, "attribute_name": "Chống ồn", "attribute_value": "Active Noise Cancelling", "sort_order": 3}},
+  {"model": "app.productattribute", "pk": 35, "fields": {"product": 20, "attribute_name": "Codec", "attribute_value": "LDAC, AAC, SBC", "sort_order": 4}}
+]

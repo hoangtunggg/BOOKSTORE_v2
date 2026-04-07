@@ -1,0 +1,223 @@
+{% extends 'store_base.html' %}
+{% load static %}
+
+{% block title %}AI Tư Vấn - E-Commerce{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-robot me-2"></i>
+                        Trợ Lý AI - Tư Vấn Mua Sắm
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    <!-- Chat Messages -->
+                    <div id="chat-messages" class="p-3" style="height: 400px; overflow-y: auto;">
+                        <div class="chat-message assistant">
+                            <div class="message-content bg-light rounded p-3 mb-3">
+                                <strong>Trợ lý AI:</strong>
+                                <p class="mb-0 mt-2">
+                                    Xin chào! Tôi là trợ lý AI của cửa hàng. Tôi có thể giúp bạn:
+                                    <ul class="mb-0">
+                                        <li>Tư vấn chọn mua sản phẩm phù hợp</li>
+                                        <li>Trả lời thắc mắc về bảo hành, đổi trả</li>
+                                        <li>Hướng dẫn theo dõi đơn hàng</li>
+                                        <li>Gợi ý sản phẩm theo nhu cầu</li>
+                                    </ul>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Chat Input -->
+                    <div class="border-top p-3">
+                        <form id="chat-form" class="d-flex gap-2">
+                            {% csrf_token %}
+                            <input type="text" 
+                                   id="message-input" 
+                                   name="message" 
+                                   class="form-control" 
+                                   placeholder="Nhập câu hỏi của bạn..."
+                                   autocomplete="off">
+                            <button type="submit" class="btn btn-primary px-4">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Quick Questions -->
+            <div class="mt-4">
+                <h6 class="text-muted mb-3">Câu hỏi gợi ý:</h6>
+                <div class="d-flex flex-wrap gap-2">
+                    <button class="btn btn-outline-secondary btn-sm quick-question" 
+                            data-question="Tư vấn laptop cho sinh viên ngân sách 15 triệu">
+                        💻 Laptop cho sinh viên
+                    </button>
+                    <button class="btn btn-outline-secondary btn-sm quick-question"
+                            data-question="Điện thoại chụp ảnh đẹp dưới 10 triệu">
+                        📱 Điện thoại chụp ảnh
+                    </button>
+                    <button class="btn btn-outline-secondary btn-sm quick-question"
+                            data-question="Chính sách bảo hành như thế nào?">
+                        🔧 Chính sách bảo hành
+                    </button>
+                    <button class="btn btn-outline-secondary btn-sm quick-question"
+                            data-question="Làm sao để đổi trả sản phẩm?">
+                        🔄 Hướng dẫn đổi trả
+                    </button>
+                    <button class="btn btn-outline-secondary btn-sm quick-question"
+                            data-question="Phí vận chuyển là bao nhiêu?">
+                        🚚 Phí vận chuyển
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.chat-message.user .message-content {
+    background-color: #007bff !important;
+    color: white;
+    margin-left: 20%;
+}
+.chat-message.assistant .message-content {
+    margin-right: 20%;
+}
+.chat-message .message-content ul {
+    padding-left: 1.5rem;
+}
+#chat-messages {
+    scroll-behavior: smooth;
+}
+.typing-indicator {
+    display: inline-block;
+}
+.typing-indicator span {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background-color: #666;
+    border-radius: 50%;
+    margin: 0 2px;
+    animation: typing 1s infinite;
+}
+.typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+.typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes typing {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const chatForm = document.getElementById('chat-form');
+    const messageInput = document.getElementById('message-input');
+    const chatMessages = document.getElementById('chat-messages');
+    
+    // Handle form submit
+    chatForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const message = messageInput.value.trim();
+        if (!message) return;
+        
+        sendMessage(message);
+        messageInput.value = '';
+    });
+    
+    // Handle quick questions
+    document.querySelectorAll('.quick-question').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const question = this.dataset.question;
+            messageInput.value = question;
+            sendMessage(question);
+            messageInput.value = '';
+        });
+    });
+    
+    function sendMessage(message) {
+        // Add user message
+        addMessage('user', message);
+        
+        // Show typing indicator
+        const typingDiv = document.createElement('div');
+        typingDiv.className = 'chat-message assistant typing';
+        typingDiv.innerHTML = `
+            <div class="message-content bg-light rounded p-3 mb-3">
+                <strong>Trợ lý AI:</strong>
+                <div class="typing-indicator mt-2">
+                    <span></span><span></span><span></span>
+                </div>
+            </div>
+        `;
+        chatMessages.appendChild(typingDiv);
+        scrollToBottom();
+        
+        // Send to server
+        fetch('{% url "store_ai_chat" %}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: `message=${encodeURIComponent(message)}`
+        })
+        .then(response => response.json())
+        .then(data => {
+            // Remove typing indicator
+            typingDiv.remove();
+            
+            if (data.success) {
+                addMessage('assistant', data.message);
+                
+                // Show sources if any
+                if (data.sources && data.sources.length > 0) {
+                    const sourcesHtml = data.sources.map(s => 
+                        `<span class="badge bg-secondary me-1">${s.source}</span>`
+                    ).join('');
+                    const sourcesDiv = document.createElement('div');
+                    sourcesDiv.className = 'text-muted small mb-3 ms-3';
+                    sourcesDiv.innerHTML = `<i class="fas fa-book me-1"></i>Nguồn: ${sourcesHtml}`;
+                    chatMessages.appendChild(sourcesDiv);
+                }
+            } else {
+                addMessage('assistant', 'Xin lỗi, đã có lỗi xảy ra. Vui lòng thử lại sau.');
+            }
+        })
+        .catch(error => {
+            typingDiv.remove();
+            addMessage('assistant', 'Không thể kết nối đến server. Vui lòng thử lại.');
+        });
+    }
+    
+    function addMessage(role, content) {
+        const div = document.createElement('div');
+        div.className = `chat-message ${role}`;
+        
+        const label = role === 'user' ? 'Bạn' : 'Trợ lý AI';
+        const bgClass = role === 'user' ? '' : 'bg-light';
+        
+        div.innerHTML = `
+            <div class="message-content ${bgClass} rounded p-3 mb-3">
+                <strong>${label}:</strong>
+                <p class="mb-0 mt-2">${content.replace(/\n/g, '<br>')}</p>
+            </div>
+        `;
+        
+        chatMessages.appendChild(div);
+        scrollToBottom();
+    }
+    
+    function scrollToBottom() {
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+});
+</script>
+{% endblock %}

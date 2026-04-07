@@ -42,14 +42,8 @@ class Order(models.Model):
 
 
 class OrderItem(models.Model):
-    PRODUCT_TYPE_CHOICES = (
-        ('laptop', 'Laptop'),
-        ('mobile', 'Mobile'),
-    )
-
     order = models.ForeignKey(Order, related_name='items', on_delete=models.CASCADE)
     product_id = models.IntegerField()
-    product_type = models.CharField(max_length=10, choices=PRODUCT_TYPE_CHOICES)
     product_name = models.CharField(max_length=255)
     quantity = models.IntegerField()
     price = models.DecimalField(max_digits=12, decimal_places=2)

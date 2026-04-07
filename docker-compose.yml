@@ -97,36 +97,18 @@ services:
       postgres-db:
         condition: service_healthy
 
-  laptop-service:
-    build: ./laptop-service
+  # ========== PRODUCT SERVICE (Unified) ==========
+  product-service:
+    build: ./product-service
     ports:
       - "8003:8000"
-    command: sh -c "python manage.py makemigrations app && python manage.py migrate && python manage.py loaddata app/fixtures/laptops.json && python manage.py runserver 0.0.0.0:8000"
+    command: sh -c "python manage.py makemigrations app && python manage.py migrate && python manage.py loaddata app/fixtures/categories.json app/fixtures/brands.json app/fixtures/products.json app/fixtures/product_images.json app/fixtures/product_attributes.json 2>/dev/null || true && python manage.py runserver 0.0.0.0:8000"
     volumes:
-      - ./laptop-service:/app
+      - ./product-service:/app
     environment:
       - PYTHONUNBUFFERED=1
       - DB_ENGINE=django.db.backends.postgresql
-      - DB_NAME=laptop_db
-      - DB_USER=tunglh_user
-      - DB_PASSWORD=tunglh_pass
-      - DB_HOST=postgres-db
-      - DB_PORT=5432
-    depends_on:
-      postgres-db:
-        condition: service_healthy
-
-  mobile-service:
-    build: ./mobile-service
-    ports:
-      - "8004:8000"
-    command: sh -c "python manage.py makemigrations app && python manage.py migrate && python manage.py loaddata app/fixtures/mobiles.json && python manage.py runserver 0.0.0.0:8000"
-    volumes:
-      - ./mobile-service:/app
-    environment:
-      - PYTHONUNBUFFERED=1
-      - DB_ENGINE=django.db.backends.postgresql
-      - DB_NAME=mobile_db
+      - DB_NAME=product_db
       - DB_USER=tunglh_user
       - DB_PASSWORD=tunglh_pass
       - DB_HOST=postgres-db
@@ -150,8 +132,7 @@ services:
       - DB_PASSWORD=tunglh_pass
       - DB_HOST=postgres-db
       - DB_PORT=5432
-      - LAPTOP_SERVICE_URL=http://laptop-service:8000
-      - MOBILE_SERVICE_URL=http://mobile-service:8000
+      - PRODUCT_SERVICE_URL=http://product-service:8000
     depends_on:
       postgres-db:
         condition: service_healthy
@@ -171,8 +152,7 @@ services:
       - DB_PASSWORD=tunglh_pass
       - DB_HOST=postgres-db
       - DB_PORT=5432
-      - LAPTOP_SERVICE_URL=http://laptop-service:8000
-      - MOBILE_SERVICE_URL=http://mobile-service:8000
+      - PRODUCT_SERVICE_URL=http://product-service:8000
     depends_on:
       postgres-db:
         condition: service_healthy
@@ -196,10 +176,10 @@ services:
       - AUTH_SERVICE_URL=http://auth-service:8000
       - CUSTOMER_SERVICE_URL=http://customer-service:8000
       - STAFF_SERVICE_URL=http://staff-service:8000
-      - LAPTOP_SERVICE_URL=http://laptop-service:8000
-      - MOBILE_SERVICE_URL=http://mobile-service:8000
+      - PRODUCT_SERVICE_URL=http://product-service:8000
       - CART_SERVICE_URL=http://cart-service:8000
       - ORDER_SERVICE_URL=http://order-service:8000
+      - AI_SERVICE_URL=http://ai-service:8000
       - JWT_SECRET_KEY=tunglh-jwt-secret-key
       - JWT_ISSUER=tunglh-auth-service
       - JWT_AUDIENCE=tunglh-clients
@@ -208,6 +188,49 @@ services:
         condition: service_healthy
       auth-service:
         condition: service_started
+
+  # ========== AI SERVICE ==========
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  ai-service:
+    build: ./ai-service
+    ports:
+      - "8010:8000"
+    command: sh -c "python manage.py makemigrations app && python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
+    volumes:
+      - ./ai-service:/app
+      - ai_models:/app/behavior_model/checkpoints
+      - chroma_data:/app/chroma_db
+    environment:
+      - PYTHONUNBUFFERED=1
+      - DB_ENGINE=django.db.backends.postgresql
+      - DB_NAME=ai_db
+      - DB_USER=tunglh_user
+      - DB_PASSWORD=tunglh_pass
+      - DB_HOST=postgres-db
+      - DB_PORT=5432
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - PRODUCT_SERVICE_URL=http://product-service:8000
+      - CUSTOMER_SERVICE_URL=http://customer-service:8000
+      - ORDER_SERVICE_URL=http://order-service:8000
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - CHROMA_PERSIST_DIR=/app/chroma_db
+    depends_on:
+      postgres-db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
 
   # ========== DB ADMIN TOOLS ==========
   phpmyadmin:
@@ -237,3 +260,6 @@ services:
 volumes:
   mysql_data:
   postgres_data:
+  redis_data:
+  ai_models:
+  chroma_data:

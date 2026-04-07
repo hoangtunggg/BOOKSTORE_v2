@@ -1,0 +1,21 @@
+# Django Framework
+django>=4.2,<5.0
+djangorestframework>=3.14.0
+django-filter>=23.0
+requests>=2.31.0
+psycopg2-binary==2.9.9
+
+# Data Processing (light)
+numpy>=1.24.0,<2.0
+pandas>=2.0.0,<3.0
+
+# Utilities
+python-dotenv>=1.0.0
+redis>=4.5.0
+
+# AI/ML - Optional (install separately if needed)
+# Uncomment below for full AI features:
+# --extra-index-url https://download.pytorch.org/whl/cpu
+# torch==2.1.0+cpu
+# sentence-transformers>=2.2.0
+# chromadb>=0.4.0

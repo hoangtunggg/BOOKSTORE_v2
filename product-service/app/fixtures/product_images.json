@@ -1,0 +1,13 @@
+[
+  {"model": "app.productimage", "pk": 1, "fields": {"product": 1, "image_url": "https://cdn.example.com/iphone15pm-1.jpg", "alt_text": "iPhone 15 Pro Max front view", "is_primary": true, "sort_order": 1}},
+  {"model": "app.productimage", "pk": 2, "fields": {"product": 1, "image_url": "https://cdn.example.com/iphone15pm-2.jpg", "alt_text": "iPhone 15 Pro Max back view", "is_primary": false, "sort_order": 2}},
+  {"model": "app.productimage", "pk": 3, "fields": {"product": 2, "image_url": "https://cdn.example.com/s24ultra-1.jpg", "alt_text": "Samsung Galaxy S24 Ultra front view", "is_primary": true, "sort_order": 1}},
+  {"model": "app.productimage", "pk": 4, "fields": {"product": 3, "image_url": "https://cdn.example.com/xiaomi14u-1.jpg", "alt_text": "Xiaomi 14 Ultra front view", "is_primary": true, "sort_order": 1}},
+  {"model": "app.productimage", "pk": 5, "fields": {"product": 5, "image_url": "https://cdn.example.com/mbp14-1.jpg", "alt_text": "MacBook Pro 14 front view", "is_primary": true, "sort_order": 1}},
+  {"model": "app.productimage", "pk": 6, "fields": {"product": 6, "image_url": "https://cdn.example.com/xps15-1.jpg", "alt_text": "Dell XPS 15 front view", "is_primary": true, "sort_order": 1}},
+  {"model": "app.productimage", "pk": 7, "fields": {"product": 8, "image_url": "https://cdn.example.com/rog-g16-1.jpg", "alt_text": "ASUS ROG Zephyrus G16 front view", "is_primary": true, "sort_order": 1}},
+  {"model": "app.productimage", "pk": 8, "fields": {"product": 10, "image_url": "https://cdn.example.com/uniqlo-airism-1.jpg", "alt_text": "Uniqlo AIRism T-Shirt", "is_primary": true, "sort_order": 1}},
+  {"model": "app.productimage", "pk": 9, "fields": {"product": 11, "image_url": "https://cdn.example.com/nike-drifit-1.jpg", "alt_text": "Nike Dri-FIT T-Shirt", "is_primary": true, "sort_order": 1}},
+  {"model": "app.productimage", "pk": 10, "fields": {"product": 14, "image_url": "https://cdn.example.com/philips-af-1.jpg", "alt_text": "Philips Airfryer XXL", "is_primary": true, "sort_order": 1}},
+  {"model": "app.productimage", "pk": 11, "fields": {"product": 20, "image_url": "https://cdn.example.com/sony-xm5-1.jpg", "alt_text": "Sony WH-1000XM5", "is_primary": true, "sort_order": 1}}
+]

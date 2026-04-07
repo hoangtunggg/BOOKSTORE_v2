@@ -1,0 +1,170 @@
+[
+  {
+    "model": "app.category",
+    "pk": 1,
+    "fields": {
+      "name": "Điện tử",
+      "slug": "dien-tu",
+      "parent": null,
+      "image_url": null,
+      "icon": "fa-laptop",
+      "level": 0,
+      "is_active": true,
+      "sort_order": 1
+    }
+  },
+  {
+    "model": "app.category",
+    "pk": 2,
+    "fields": {
+      "name": "Điện thoại & Phụ kiện",
+      "slug": "dien-thoai-phu-kien",
+      "parent": 1,
+      "image_url": null,
+      "icon": "fa-mobile",
+      "level": 1,
+      "is_active": true,
+      "sort_order": 1
+    }
+  },
+  {
+    "model": "app.category",
+    "pk": 3,
+    "fields": {
+      "name": "Laptop",
+      "slug": "laptop",
+      "parent": 1,
+      "image_url": null,
+      "icon": "fa-laptop",
+      "level": 1,
+      "is_active": true,
+      "sort_order": 2
+    }
+  },
+  {
+    "model": "app.category",
+    "pk": 4,
+    "fields": {
+      "name": "Thời trang Nam",
+      "slug": "thoi-trang-nam",
+      "parent": null,
+      "image_url": null,
+      "icon": "fa-male",
+      "level": 0,
+      "is_active": true,
+      "sort_order": 2
+    }
+  },
+  {
+    "model": "app.category",
+    "pk": 5,
+    "fields": {
+      "name": "Áo thun",
+      "slug": "ao-thun-nam",
+      "parent": 4,
+      "image_url": null,
+      "icon": null,
+      "level": 1,
+      "is_active": true,
+      "sort_order": 1
+    }
+  },
+  {
+    "model": "app.category",
+    "pk": 6,
+    "fields": {
+      "name": "Quần jean",
+      "slug": "quan-jean-nam",
+      "parent": 4,
+      "image_url": null,
+      "icon": null,
+      "level": 1,
+      "is_active": true,
+      "sort_order": 2
+    }
+  },
+  {
+    "model": "app.category",
+    "pk": 7,
+    "fields": {
+      "name": "Thời trang Nữ",
+      "slug": "thoi-trang-nu",
+      "parent": null,
+      "image_url": null,
+      "icon": "fa-female",
+      "level": 0,
+      "is_active": true,
+      "sort_order": 3
+    }
+  },
+  {
+    "model": "app.category",
+    "pk": 8,
+    "fields": {
+      "name": "Đầm/Váy",
+      "slug": "dam-vay",
+      "parent": 7,
+      "image_url": null,
+      "icon": null,
+      "level": 1,
+      "is_active": true,
+      "sort_order": 1
+    }
+  },
+  {
+    "model": "app.category",
+    "pk": 9,
+    "fields": {
+      "name": "Nhà cửa & Đời sống",
+      "slug": "nha-cua-doi-song",
+      "parent": null,
+      "image_url": null,
+      "icon": "fa-home",
+      "level": 0,
+      "is_active": true,
+      "sort_order": 4
+    }
+  },
+  {
+    "model": "app.category",
+    "pk": 10,
+    "fields": {
+      "name": "Đồ dùng nhà bếp",
+      "slug": "do-dung-nha-bep",
+      "parent": 9,
+      "image_url": null,
+      "icon": null,
+      "level": 1,
+      "is_active": true,
+      "sort_order": 1
+    }
+  },
+  {
+    "model": "app.category",
+    "pk": 11,
+    "fields": {
+      "name": "Sức khỏe & Làm đẹp",
+      "slug": "suc-khoe-lam-dep",
+      "parent": null,
+      "image_url": null,
+      "icon": "fa-heart",
+      "level": 0,
+      "is_active": true,
+      "sort_order": 5
+    }
+  },
+  {
+    "model": "app.category",
+    "pk": 12,
+    "fields": {
+      "name": "Mỹ phẩm",
+      "slug": "my-pham",
+      "parent": 11,
+      "image_url": null,
+      "icon": null,
+      "level": 1,
+      "is_active": true,
+      "sort_order": 1
+    }
+  }
+]

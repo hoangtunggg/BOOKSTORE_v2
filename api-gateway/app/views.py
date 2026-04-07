@@ -45,10 +45,25 @@ def get_cart_count(customer_id):
     return 0
 
 
-def fetch_laptops(params=None):
-    """Fetch laptops from laptop-service"""
+def fetch_products(params=None):
+    """Fetch products from product-service"""
     try:
-        response = requests.get(f"{settings.LAPTOP_SERVICE_URL}/laptops/", params=params, timeout=3)
+        response = requests.get(f"{settings.PRODUCT_SERVICE_URL}/products/", params=params, timeout=3)
+        if response.status_code == 200:
+            data = response.json()
+            # Handle pagination response
+            if isinstance(data, dict) and 'results' in data:
+                return data['results']
+            return data
+    except Exception:
+        pass
+    return []
+
+
+def fetch_categories():
+    """Fetch categories tree from product-service"""
+    try:
+        response = requests.get(f"{settings.PRODUCT_SERVICE_URL}/categories/tree/", timeout=3)
         if response.status_code == 200:
             return response.json()
     except Exception:
@@ -56,15 +71,26 @@ def fetch_laptops(params=None):
     return []
 
 
-def fetch_mobiles(params=None):
-    """Fetch mobiles from mobile-service"""
+def fetch_brands():
+    """Fetch brands from product-service"""
     try:
-        response = requests.get(f"{settings.MOBILE_SERVICE_URL}/mobiles/", params=params, timeout=3)
+        response = requests.get(f"{settings.PRODUCT_SERVICE_URL}/brands/", timeout=3)
         if response.status_code == 200:
             return response.json()
     except Exception:
         pass
     return []
+
+
+def fetch_product_detail(product_id):
+    """Fetch single product detail"""
+    try:
+        response = requests.get(f"{settings.PRODUCT_SERVICE_URL}/products/{product_id}/", timeout=3)
+        if response.status_code == 200:
+            return response.json()
+    except Exception:
+        pass
+    return None
 
 
 # ==================== STORE VIEWS ====================
@@ -74,34 +100,100 @@ def store_home(request):
     customer = get_customer_from_session(request)
     cart_count = get_cart_count(customer['id']) if customer else 0
 
-    # Fetch products
-    laptops = fetch_laptops()
-    mobiles = fetch_mobiles()
-
+    # Fetch products and categories
+    products = fetch_products({'status': 'active', 'is_featured': 'true'})
+    categories = fetch_categories()
+    
     # Search filter
     q = request.GET.get('q', '')
     if q:
-        laptops = [l for l in laptops if q.lower() in l['name'].lower() or q.lower() in l['brand'].lower()]
-        mobiles = [m for m in mobiles if q.lower() in m['name'].lower() or q.lower() in m['brand'].lower()]
+        products = fetch_products({'q': q, 'status': 'active'})
 
     context = {
         'customer': customer,
         'cart_count': cart_count,
-        'laptops': laptops[:8],
-        'mobiles': mobiles[:8],
+        'products': products[:12],
+        'categories': categories,
         'q': q,
     }
     return render(request, 'store_home.html', context)
 
 
-def store_laptops(request):
-    """Laptop listing page"""
+def store_products(request):
+    """Product listing page with filters"""
     customer = get_customer_from_session(request)
     cart_count = get_cart_count(customer['id']) if customer else 0
 
-    params = {}
+    params = {'status': 'active'}
     q = request.GET.get('q', '')
+    category = request.GET.get('category', '')
     brand = request.GET.get('brand', '')
+    min_price = request.GET.get('min_price', '')
+    max_price = request.GET.get('max_price', '')
+    sort = request.GET.get('sort', '')
+
+    if q:
+        params['q'] = q
+    if category:
+        params['category'] = category
+    if min_price:
+        params['min_price'] = min_price
+    if max_price:
+        params['max_price'] = max_price
+
+    products = fetch_products(params)
+    categories = fetch_categories()
+    brands = fetch_brands()
+
+    context = {
+        'customer': customer,
+        'cart_count': cart_count,
+        'products': products,
+        'categories': categories,
+        'brands': brands,
+        'q': q,
+        'selected_category': category,
+        'selected_brand': brand,
+        'min_price': min_price,
+        'max_price': max_price,
+        'sort': sort,
+    }
+    return render(request, 'store_products.html', context)
+
+
+def store_product_detail(request, product_id):
+    """Product detail page"""
+    customer = get_customer_from_session(request)
+    cart_count = get_cart_count(customer['id']) if customer else 0
+
+    product = fetch_product_detail(product_id)
+    if not product:
+        messages.error(request, 'Sản phẩm không tồn tại')
+        return redirect('store_home')
+
+    # Fetch related products
+    related = fetch_products({
+        'category': product.get('category'),
+        'status': 'active'
+    })[:4]
+
+    context = {
+        'customer': customer,
+        'cart_count': cart_count,
+        'product': product,
+        'related_products': [p for p in related if p['id'] != product_id],
+    }
+    return render(request, 'store_product_detail.html', context)
+
+
+def store_laptops(request):
+    """Laptop listing page - redirect to products with category filter"""
+    return redirect('/store/products/?category=3')  # category 3 = Laptop
+
+
+def store_mobiles(request):
+    """Mobile listing page - redirect to products with category filter"""
+    return redirect('/store/products/?category=2')  # category 2 = Điện thoại
     if q:
         params['q'] = q
     if brand:
@@ -896,3 +988,88 @@ def health(request):
     """Health check endpoint"""
     from django.http import JsonResponse
     return JsonResponse({'status': 'healthy'})
+
+
+# ==================== AI CONSULTATION ====================
+
+def store_ai_chat(request):
+    """AI Chat consultation"""
+    customer = get_customer_from_session(request)
+    
+    if request.method == 'POST':
+        message = request.POST.get('message', '')
+        session_id = request.session.get('ai_session_id', '')
+        
+        customer_id = customer.get('id', 0) if customer else 0
+        
+        try:
+            payload = {
+                'customer_id': customer_id,
+                'message': message,
+            }
+            if session_id:
+                payload['session_id'] = session_id
+            
+            response = requests.post(
+                f"{settings.AI_SERVICE_URL}/api/ai/chat/",
+                json=payload,
+                timeout=30
+            )
+            if response.status_code == 200:
+                data = response.json()
+                request.session['ai_session_id'] = data.get('session_id', '')
+                
+                from django.http import JsonResponse
+                return JsonResponse({
+                    'success': True,
+                    'message': data.get('message', ''),
+                    'sources': data.get('sources', []),
+                    'suggested_products': data.get('suggested_products', [])
+                })
+            else:
+                from django.http import JsonResponse
+                return JsonResponse({'success': False, 'error': 'AI service error'}, status=500)
+        except Exception as e:
+            from django.http import JsonResponse
+            return JsonResponse({'success': False, 'error': str(e)}, status=500)
+    
+    # GET request - render chat page
+    context = {
+        'customer': customer,
+    }
+    return render(request, 'store_ai_chat.html', context)
+
+
+def store_ai_recommend(request):
+    """Get AI product recommendations"""
+    customer = get_customer_from_session(request)
+    customer_id = customer.get('id', 0) if customer else 0
+    
+    category = request.GET.get('category')
+    budget = request.GET.get('budget')
+    limit = request.GET.get('limit', 5)
+    
+    try:
+        payload = {
+            'customer_id': customer_id,
+            'limit': int(limit)
+        }
+        if category:
+            payload['category'] = int(category)
+        if budget:
+            payload['budget'] = float(budget)
+        
+        response = requests.post(
+            f"{settings.AI_SERVICE_URL}/api/ai/recommend/",
+            json=payload,
+            timeout=10
+        )
+        if response.status_code == 200:
+            from django.http import JsonResponse
+            return JsonResponse(response.json())
+        else:
+            from django.http import JsonResponse
+            return JsonResponse({'error': 'AI service error'}, status=500)
+    except Exception as e:
+        from django.http import JsonResponse
+        return JsonResponse({'error': str(e)}, status=500)

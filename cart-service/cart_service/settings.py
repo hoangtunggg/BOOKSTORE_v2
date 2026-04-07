@@ -67,8 +67,7 @@ STATIC_URL = 'static/'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # External services
-LAPTOP_SERVICE_URL = os.environ.get('LAPTOP_SERVICE_URL', 'http://localhost:8003')
-MOBILE_SERVICE_URL = os.environ.get('MOBILE_SERVICE_URL', 'http://localhost:8004')
+PRODUCT_SERVICE_URL = os.environ.get('PRODUCT_SERVICE_URL', 'http://localhost:8003')
 
 REST_FRAMEWORK = {
     'DEFAULT_RENDERER_CLASSES': [

@@ -4,7 +4,7 @@ from .models import Cart, CartItem
 class CartItemSerializer(serializers.ModelSerializer):
     class Meta:
         model = CartItem
-        fields = ['id', 'product_id', 'product_type', 'quantity', 'added_at']
+        fields = ['id', 'product_id', 'quantity', 'added_at']
 
 class CartSerializer(serializers.ModelSerializer):
     items = CartItemSerializer(many=True, read_only=True)
@@ -16,5 +16,4 @@ class CartSerializer(serializers.ModelSerializer):
 class AddCartItemSerializer(serializers.Serializer):
     customer_id = serializers.IntegerField()
     product_id = serializers.IntegerField()
-    product_type = serializers.ChoiceField(choices=['laptop', 'mobile'])
     quantity = serializers.IntegerField(default=1, min_value=1)

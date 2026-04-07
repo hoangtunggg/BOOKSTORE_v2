@@ -71,10 +71,10 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 AUTH_SERVICE_URL = os.environ.get('AUTH_SERVICE_URL', 'http://localhost:8007')
 CUSTOMER_SERVICE_URL = os.environ.get('CUSTOMER_SERVICE_URL', 'http://localhost:8001')
 STAFF_SERVICE_URL = os.environ.get('STAFF_SERVICE_URL', 'http://localhost:8002')
-LAPTOP_SERVICE_URL = os.environ.get('LAPTOP_SERVICE_URL', 'http://localhost:8003')
-MOBILE_SERVICE_URL = os.environ.get('MOBILE_SERVICE_URL', 'http://localhost:8004')
+PRODUCT_SERVICE_URL = os.environ.get('PRODUCT_SERVICE_URL', 'http://localhost:8003')
 CART_SERVICE_URL = os.environ.get('CART_SERVICE_URL', 'http://localhost:8005')
 ORDER_SERVICE_URL = os.environ.get('ORDER_SERVICE_URL', 'http://localhost:8006')
+AI_SERVICE_URL = os.environ.get('AI_SERVICE_URL', 'http://localhost:8010')
 
 # JWT Configuration
 JWT_SECRET_KEY = os.environ.get('JWT_SECRET_KEY', SECRET_KEY)

@@ -16,14 +16,10 @@ def generate_tracking_number():
     return 'VN' + ''.join(random.choices(chars, k=10))
 
 
-def get_product_info(product_type, product_id):
-    """Get product info from laptop or mobile service"""
+def get_product_info(product_id):
+    """Get product info from product service"""
     try:
-        if product_type == 'laptop':
-            url = f"{settings.LAPTOP_SERVICE_URL}/laptops/{product_id}/"
-        else:
-            url = f"{settings.MOBILE_SERVICE_URL}/mobiles/{product_id}/"
-
+        url = f"{settings.PRODUCT_SERVICE_URL}/products/{product_id}/"
         response = requests.get(url, timeout=3)
         if response.status_code == 200:
             return response.json()
@@ -32,28 +28,20 @@ def get_product_info(product_type, product_id):
     return None
 
 
-def reduce_product_stock(product_type, product_id, quantity):
+def reduce_product_stock(product_id, quantity):
     """Reduce stock for product"""
     try:
-        if product_type == 'laptop':
-            url = f"{settings.LAPTOP_SERVICE_URL}/laptops/{product_id}/reduce-stock/"
-        else:
-            url = f"{settings.MOBILE_SERVICE_URL}/mobiles/{product_id}/reduce-stock/"
-
+        url = f"{settings.PRODUCT_SERVICE_URL}/products/{product_id}/reduce_stock/"
         response = requests.post(url, json={'quantity': quantity}, timeout=3)
         return response.status_code == 200
     except Exception:
         return False
 
 
-def restore_product_stock(product_type, product_id, quantity):
+def restore_product_stock(product_id, quantity):
     """Restore stock for product (on order cancellation)"""
     try:
-        if product_type == 'laptop':
-            url = f"{settings.LAPTOP_SERVICE_URL}/laptops/{product_id}/restore-stock/"
-        else:
-            url = f"{settings.MOBILE_SERVICE_URL}/mobiles/{product_id}/restore-stock/"
-
+        url = f"{settings.PRODUCT_SERVICE_URL}/products/{product_id}/restore_stock/"
         response = requests.post(url, json={'quantity': quantity}, timeout=3)
         return response.status_code == 200
     except Exception:
@@ -88,21 +76,19 @@ class OrderListCreate(APIView):
 
         for item in items_data:
             product_id = item.get('product_id')
-            product_type = item.get('product_type')
             quantity = item.get('quantity', 1)
 
-            product = get_product_info(product_type, product_id)
+            product = get_product_info(product_id)
             if not product:
-                return Response({'error': f'Product {product_type} {product_id} not found'}, status=status.HTTP_404_NOT_FOUND)
+                return Response({'error': f'Product {product_id} not found'}, status=status.HTTP_404_NOT_FOUND)
 
             if product.get('stock', 0) < quantity:
                 return Response({'error': f'Insufficient stock for {product.get("name")}'}, status=status.HTTP_400_BAD_REQUEST)
 
-            price = Decimal(str(product.get('price', 0)))
+            price = Decimal(str(product.get('current_price') or product.get('base_price', 0)))
             total_price += price * quantity
             validated_items.append({
                 'product_id': product_id,
-                'product_type': product_type,
                 'product_name': product.get('name', ''),
                 'quantity': quantity,
                 'price': price
@@ -110,12 +96,12 @@ class OrderListCreate(APIView):
 
         # Reduce stock for all items
         for item in validated_items:
-            if not reduce_product_stock(item['product_type'], item['product_id'], item['quantity']):
+            if not reduce_product_stock(item['product_id'], item['quantity']):
                 # Rollback - restore stock for items that were already reduced
                 for restored_item in validated_items:
                     if restored_item == item:
                         break
-                    restore_product_stock(restored_item['product_type'], restored_item['product_id'], restored_item['quantity'])
+                    restore_product_stock(restored_item['product_id'], restored_item['quantity'])
                 return Response({'error': 'Failed to reduce stock'}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
         # Create order
@@ -138,7 +124,6 @@ class OrderListCreate(APIView):
             OrderItem.objects.create(
                 order=order,
                 product_id=item['product_id'],
-                product_type=item['product_type'],
                 product_name=item['product_name'],
                 quantity=item['quantity'],
                 price=item['price']
@@ -186,7 +171,7 @@ class OrderDetail(APIView):
 
         # Restore stock for all items
         for item in order.items.all():
-            restore_product_stock(item.product_type, item.product_id, item.quantity)
+            restore_product_stock(item.product_id, item.quantity)
 
         order.status = 'cancelled'
         order.save()

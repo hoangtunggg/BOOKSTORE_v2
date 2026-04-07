@@ -7,5 +7,5 @@ class CartAdmin(admin.ModelAdmin):
 
 @admin.register(CartItem)
 class CartItemAdmin(admin.ModelAdmin):
-    list_display = ['id', 'cart', 'product_type', 'product_id', 'quantity']
-    list_filter = ['product_type']
+    list_display = ['id', 'cart', 'product_id', 'quantity']
+    list_filter = ['cart']

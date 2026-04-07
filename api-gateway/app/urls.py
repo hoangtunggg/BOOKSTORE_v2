@@ -20,6 +20,8 @@ urlpatterns = [
     path('store/laptop/<int:pk>/', views.store_laptop_detail, name='store_laptop_detail'),
     path('store/mobiles/', views.store_mobiles, name='store_mobiles'),
     path('store/mobile/<int:pk>/', views.store_mobile_detail, name='store_mobile_detail'),
+    path('store/products/', views.store_products, name='store_products'),
+    path('store/product/<int:pk>/', views.store_product_detail, name='store_product_detail'),
 
     # Cart
     path('store/cart/', views.store_cart, name='store_cart'),
@@ -31,6 +33,10 @@ urlpatterns = [
     path('store/orders/', views.store_orders, name='store_orders'),
     path('store/orders/<int:order_id>/', views.store_order_detail, name='store_order_detail'),
     path('store/orders/<int:order_id>/cancel/', views.store_cancel_order, name='store_cancel_order'),
+
+    # AI Consultation
+    path('store/ai/chat/', views.store_ai_chat, name='store_ai_chat'),
+    path('store/ai/recommend/', views.store_ai_recommend, name='store_ai_recommend'),
 
     # ==================== STAFF ROUTES ====================
     path('staff/login/', views.staff_login, name='staff_login'),
