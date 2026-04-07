@@ -26,7 +26,7 @@ urlpatterns = [
     # Cart
     path('store/cart/', views.store_cart, name='store_cart'),
     path('store/add-to-cart/', views.store_add_to_cart, name='store_add_to_cart'),
-    path('store/remove-from-cart/<str:product_type>/<int:product_id>/', views.store_remove_from_cart, name='store_remove_from_cart'),
+    path('store/remove-from-cart/<int:product_id>/', views.store_remove_from_cart, name='store_remove_from_cart'),
 
     # Checkout & Orders
     path('store/checkout/', views.store_checkout, name='store_checkout'),

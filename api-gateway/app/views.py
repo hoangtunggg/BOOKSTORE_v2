@@ -93,6 +93,14 @@ def fetch_product_detail(product_id):
     return None
 
 
+def get_store_base_context(customer=None, cart_count=0):
+    return {
+        'customer': customer,
+        'cart_count': cart_count,
+        'categories_nav': fetch_categories()[:10],
+    }
+
+
 # ==================== STORE VIEWS ====================
 
 def store_home(request):
@@ -110,12 +118,11 @@ def store_home(request):
         products = fetch_products({'q': q, 'status': 'active'})
 
     context = {
-        'customer': customer,
-        'cart_count': cart_count,
         'products': products[:12],
         'categories': categories,
         'q': q,
     }
+    context.update(get_store_base_context(customer, cart_count))
     return render(request, 'store_home.html', context)
 
 
@@ -146,8 +153,6 @@ def store_products(request):
     brands = fetch_brands()
 
     context = {
-        'customer': customer,
-        'cart_count': cart_count,
         'products': products,
         'categories': categories,
         'brands': brands,
@@ -158,6 +163,7 @@ def store_products(request):
         'max_price': max_price,
         'sort': sort,
     }
+    context.update(get_store_base_context(customer, cart_count))
     return render(request, 'store_products.html', context)
 
 
@@ -178,122 +184,31 @@ def store_product_detail(request, product_id):
     })[:4]
 
     context = {
-        'customer': customer,
-        'cart_count': cart_count,
         'product': product,
         'related_products': [p for p in related if p['id'] != product_id],
     }
+    context.update(get_store_base_context(customer, cart_count))
     return render(request, 'store_product_detail.html', context)
 
 
 def store_laptops(request):
-    """Laptop listing page - redirect to products with category filter"""
+    """Backward-compatible laptop route"""
     return redirect('/store/products/?category=3')  # category 3 = Laptop
 
 
 def store_mobiles(request):
-    """Mobile listing page - redirect to products with category filter"""
+    """Backward-compatible mobile route"""
     return redirect('/store/products/?category=2')  # category 2 = Điện thoại
-    if q:
-        params['q'] = q
-    if brand:
-        params['brand'] = brand
-
-    laptops = fetch_laptops(params)
-
-    # Get unique brands for filter
-    all_laptops = fetch_laptops()
-    brands = sorted(set(l['brand'] for l in all_laptops))
-
-    context = {
-        'customer': customer,
-        'cart_count': cart_count,
-        'laptops': laptops,
-        'brands': brands,
-        'q': q,
-        'selected_brand': brand,
-    }
-    return render(request, 'store_laptops.html', context)
 
 
 def store_laptop_detail(request, pk):
-    """Laptop detail page"""
-    customer = get_customer_from_session(request)
-    cart_count = get_cart_count(customer['id']) if customer else 0
-
-    try:
-        response = requests.get(f"{settings.LAPTOP_SERVICE_URL}/laptops/{pk}/", timeout=3)
-        if response.status_code == 200:
-            laptop = response.json()
-        else:
-            messages.error(request, 'Laptop not found')
-            return redirect('store_laptops')
-    except Exception:
-        messages.error(request, 'Cannot connect to server')
-        return redirect('store_laptops')
-
-    context = {
-        'customer': customer,
-        'cart_count': cart_count,
-        'product': laptop,
-        'product_type': 'laptop',
-    }
-    return render(request, 'store_product_detail.html', context)
-
-
-def store_mobiles(request):
-    """Mobile listing page"""
-    customer = get_customer_from_session(request)
-    cart_count = get_cart_count(customer['id']) if customer else 0
-
-    params = {}
-    q = request.GET.get('q', '')
-    brand = request.GET.get('brand', '')
-    if q:
-        params['q'] = q
-    if brand:
-        params['brand'] = brand
-
-    mobiles = fetch_mobiles(params)
-
-    # Get unique brands for filter
-    all_mobiles = fetch_mobiles()
-    brands = sorted(set(m['brand'] for m in all_mobiles))
-
-    context = {
-        'customer': customer,
-        'cart_count': cart_count,
-        'mobiles': mobiles,
-        'brands': brands,
-        'q': q,
-        'selected_brand': brand,
-    }
-    return render(request, 'store_mobiles.html', context)
+    """Backward-compatible laptop detail route"""
+    return redirect('store_product_detail', product_id=pk)
 
 
 def store_mobile_detail(request, pk):
-    """Mobile detail page"""
-    customer = get_customer_from_session(request)
-    cart_count = get_cart_count(customer['id']) if customer else 0
-
-    try:
-        response = requests.get(f"{settings.MOBILE_SERVICE_URL}/mobiles/{pk}/", timeout=3)
-        if response.status_code == 200:
-            mobile = response.json()
-        else:
-            messages.error(request, 'Mobile not found')
-            return redirect('store_mobiles')
-    except Exception:
-        messages.error(request, 'Cannot connect to server')
-        return redirect('store_mobiles')
-
-    context = {
-        'customer': customer,
-        'cart_count': cart_count,
-        'product': mobile,
-        'product_type': 'mobile',
-    }
-    return render(request, 'store_product_detail.html', context)
+    """Backward-compatible mobile detail route"""
+    return redirect('store_product_detail', product_id=pk)
 
 
 def store_login(request):
@@ -442,32 +357,24 @@ def store_cart(request):
         if response.status_code == 200:
             cart = response.json()
             for item in cart.get('items', []):
-                # Fetch product details
-                product_type = item['product_type']
                 product_id = item['product_id']
-
-                if product_type == 'laptop':
-                    prod_response = requests.get(f"{settings.LAPTOP_SERVICE_URL}/laptops/{product_id}/", timeout=2)
-                else:
-                    prod_response = requests.get(f"{settings.MOBILE_SERVICE_URL}/mobiles/{product_id}/", timeout=2)
-
-                if prod_response.status_code == 200:
-                    product = prod_response.json()
+                product = fetch_product_detail(product_id)
+                if product:
                     item['product'] = product
-                    item['subtotal'] = Decimal(str(product['price'])) * item['quantity']
+                    unit_price = Decimal(str(product.get('current_price') or product.get('base_price') or 0))
+                    item['subtotal'] = unit_price * item['quantity']
                     total += item['subtotal']
                     cart_items.append(item)
     except Exception:
         pass
 
     context = {
-        'customer': customer,
-        'cart_count': len(cart_items),
         'cart_items': cart_items,
         'total': total,
         'shipping_fee': Decimal('30000'),
         'grand_total': total + Decimal('30000'),
     }
+    context.update(get_store_base_context(customer, len(cart_items)))
     return render(request, 'store_cart.html', context)
 
 
@@ -479,7 +386,6 @@ def store_add_to_cart(request):
 
     if request.method == 'POST':
         product_id = request.POST.get('product_id')
-        product_type = request.POST.get('product_type')
         quantity = int(request.POST.get('quantity', 1))
 
         try:
@@ -488,7 +394,6 @@ def store_add_to_cart(request):
                 json={
                     'customer_id': customer['id'],
                     'product_id': int(product_id),
-                    'product_type': product_type,
                     'quantity': quantity
                 },
                 timeout=3
@@ -506,7 +411,7 @@ def store_add_to_cart(request):
     return redirect(next_url)
 
 
-def store_remove_from_cart(request, product_type, product_id):
+def store_remove_from_cart(request, product_id):
     """Remove item from cart"""
     customer = get_customer_from_session(request)
     if not customer:
@@ -520,7 +425,7 @@ def store_remove_from_cart(request, product_type, product_id):
             cart_id = cart['id']
 
             response = requests.delete(
-                f"{settings.CART_SERVICE_URL}/cart-items/{cart_id}/{product_type}/{product_id}/",
+                f"{settings.CART_SERVICE_URL}/cart-items/{cart_id}/{product_id}/",
                 timeout=3
             )
 
@@ -561,7 +466,6 @@ def store_checkout(request):
             for item in items:
                 order_items.append({
                     'product_id': item['product_id'],
-                    'product_type': item['product_type'],
                     'quantity': item['quantity']
                 })
 
@@ -610,10 +514,9 @@ def store_orders(request):
         pass
 
     context = {
-        'customer': customer,
-        'cart_count': cart_count,
         'orders': orders,
     }
+    context.update(get_store_base_context(customer, cart_count))
     return render(request, 'store_orders.html', context)
 
 
@@ -641,10 +544,9 @@ def store_order_detail(request, order_id):
         return redirect('store_orders')
 
     context = {
-        'customer': customer,
-        'cart_count': cart_count,
         'order': order,
     }
+    context.update(get_store_base_context(customer, cart_count))
     return render(request, 'store_order_detail.html', context)
 
 

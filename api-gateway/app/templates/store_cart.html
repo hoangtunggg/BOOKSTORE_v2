@@ -31,17 +31,17 @@
                                             <img src="{{ item.product.image_url|default:'https://via.placeholder.com/60' }}" class="rounded" width="60" height="60" style="object-fit:cover" alt="">
                                             <div class="ms-3">
                                                 <h6 class="mb-0 fw-semibold">{{ item.product.name }}</h6>
-                                                <small class="text-muted">{{ item.product.brand }} - {{ item.product_type|title }}</small>
+                                                <small class="text-muted">{{ item.product.category_name }}{% if item.product.brand_name %} - {{ item.product.brand_name }}{% endif %}</small>
                                             </div>
                                         </div>
                                     </td>
-                                    <td class="text-center align-middle">${{ item.product.price|floatformat:0 }}</td>
+                                    <td class="text-center align-middle">{{ item.product.current_price|floatformat:0 }}đ</td>
                                     <td class="text-center align-middle">
                                         <span class="badge bg-primary">{{ item.quantity }}</span>
                                     </td>
-                                    <td class="text-center align-middle fw-bold text-primary">${{ item.subtotal|floatformat:0 }}</td>
+                                    <td class="text-center align-middle fw-bold text-primary">{{ item.subtotal|floatformat:0 }}đ</td>
                                     <td class="text-center align-middle">
-                                        <a href="{% url 'store_remove_from_cart' item.product_type item.product_id %}" class="btn btn-outline-danger btn-sm">
+                                        <a href="{% url 'store_remove_from_cart' item.product_id %}" class="btn btn-outline-danger btn-sm">
                                             <i class="bi bi-trash"></i>
                                         </a>
                                     </td>
@@ -61,16 +61,16 @@
                     <h5 class="fw-bold mb-4">Order Summary</h5>
                     <div class="d-flex justify-content-between mb-2">
                         <span class="text-muted">Subtotal</span>
-                        <span>${{ total|floatformat:0 }}</span>
+                        <span>{{ total|floatformat:0 }}đ</span>
                     </div>
                     <div class="d-flex justify-content-between mb-3">
                         <span class="text-muted">Shipping Fee</span>
-                        <span>${{ shipping_fee|floatformat:0 }}</span>
+                        <span>{{ shipping_fee|floatformat:0 }}đ</span>
                     </div>
                     <hr>
                     <div class="d-flex justify-content-between mb-4">
                         <span class="fw-bold fs-5">Total</span>
-                        <span class="fw-bold fs-5 text-primary">${{ grand_total|floatformat:0 }}</span>
+                        <span class="fw-bold fs-5 text-primary">{{ grand_total|floatformat:0 }}đ</span>
                     </div>
 
                     <!-- Checkout Form -->

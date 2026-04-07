@@ -7,11 +7,7 @@
     <nav aria-label="breadcrumb" class="mb-4">
         <ol class="breadcrumb">
             <li class="breadcrumb-item"><a href="{% url 'store_home' %}">Home</a></li>
-            {% if product_type == 'laptop' %}
-            <li class="breadcrumb-item"><a href="{% url 'store_laptops' %}">Laptops</a></li>
-            {% else %}
-            <li class="breadcrumb-item"><a href="{% url 'store_mobiles' %}">Mobiles</a></li>
-            {% endif %}
+            <li class="breadcrumb-item"><a href="{% url 'store_products' %}">Products</a></li>
             <li class="breadcrumb-item active">{{ product.name }}</li>
         </ol>
     </nav>
@@ -20,7 +16,11 @@
         <!-- Product Image -->
         <div class="col-lg-5">
             <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
-                <img src="{{ product.image_url|default:'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=600' }}" class="img-fluid" alt="{{ product.name }}">
+                {% if product.primary_image %}
+                <img src="{{ product.primary_image.image_url }}" class="img-fluid" alt="{{ product.name }}">
+                {% else %}
+                <img src="https://images.unsplash.com/photo-1472851294608-062f824d29cc?w=600" class="img-fluid" alt="{{ product.name }}">
+                {% endif %}
             </div>
         </div>
 
@@ -30,81 +30,50 @@
                 {% if product.stock > 0 %}{{ product.stock }} in stock{% else %}Out of Stock{% endif %}
             </span>
             <h1 class="fw-bold mb-2">{{ product.name }}</h1>
-            <p class="text-muted fs-5 mb-4">{{ product.brand }}</p>
+            <p class="text-muted fs-5 mb-4">{{ product.category_name }}{% if product.brand_name %} · {{ product.brand_name }}{% endif %}</p>
 
-            <div class="h2 text-primary fw-bold mb-4">${{ product.price|floatformat:0 }}</div>
+            <div class="h2 text-primary fw-bold mb-4">{{ product.current_price|floatformat:0 }}đ</div>
 
             <!-- Specs -->
             <div class="card border-0 bg-light rounded-4 p-4 mb-4">
-                <h5 class="fw-bold mb-3"><i class="bi bi-cpu me-2"></i>Specifications</h5>
+                <h5 class="fw-bold mb-3"><i class="bi bi-cpu me-2"></i>Highlights</h5>
                 <div class="row g-3">
                     <div class="col-6">
                         <div class="d-flex align-items-center">
-                            <i class="bi bi-cpu text-primary me-2"></i>
+                            <i class="bi bi-upc-scan text-primary me-2"></i>
                             <div>
-                                <small class="text-muted d-block">Processor</small>
-                                <strong>{{ product.processor }}</strong>
+                                <small class="text-muted d-block">SKU</small>
+                                <strong>{{ product.sku|default:"N/A" }}</strong>
                             </div>
                         </div>
                     </div>
                     <div class="col-6">
                         <div class="d-flex align-items-center">
-                            <i class="bi bi-memory text-primary me-2"></i>
+                            <i class="bi bi-tag text-primary me-2"></i>
                             <div>
-                                <small class="text-muted d-block">RAM</small>
-                                <strong>{{ product.ram }}</strong>
+                                <small class="text-muted d-block">Brand</small>
+                                <strong>{{ product.brand_name|default:"Generic" }}</strong>
                             </div>
                         </div>
                     </div>
                     <div class="col-6">
                         <div class="d-flex align-items-center">
-                            <i class="bi bi-device-ssd text-primary me-2"></i>
+                            <i class="bi bi-box-seam text-primary me-2"></i>
                             <div>
-                                <small class="text-muted d-block">Storage</small>
-                                <strong>{{ product.storage }}</strong>
+                                <small class="text-muted d-block">Status</small>
+                                <strong>{{ product.status|title }}</strong>
                             </div>
                         </div>
                     </div>
                     <div class="col-6">
                         <div class="d-flex align-items-center">
-                            <i class="bi bi-display text-primary me-2"></i>
+                            <i class="bi bi-star text-primary me-2"></i>
                             <div>
-                                <small class="text-muted d-block">Screen</small>
-                                <strong>{{ product.screen_size }}</strong>
+                                <small class="text-muted d-block">Rating</small>
+                                <strong>{{ product.rating_avg }} ({{ product.rating_count }})</strong>
                             </div>
                         </div>
                     </div>
-                    {% if product_type == 'laptop' and product.graphics %}
-                    <div class="col-6">
-                        <div class="d-flex align-items-center">
-                            <i class="bi bi-gpu-card text-primary me-2"></i>
-                            <div>
-                                <small class="text-muted d-block">Graphics</small>
-                                <strong>{{ product.graphics }}</strong>
-                            </div>
-                        </div>
-                    </div>
-                    {% endif %}
-                    {% if product_type == 'mobile' %}
-                    <div class="col-6">
-                        <div class="d-flex align-items-center">
-                            <i class="bi bi-camera text-primary me-2"></i>
-                            <div>
-                                <small class="text-muted d-block">Camera</small>
-                                <strong>{{ product.camera }}</strong>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-6">
-                        <div class="d-flex align-items-center">
-                            <i class="bi bi-battery-full text-primary me-2"></i>
-                            <div>
-                                <small class="text-muted d-block">Battery</small>
-                                <strong>{{ product.battery }}</strong>
-                            </div>
-                        </div>
-                    </div>
-                    {% endif %}
                 </div>
             </div>
 
@@ -121,7 +90,6 @@
                 <form method="post" action="{% url 'store_add_to_cart' %}" class="d-flex gap-3">
                     {% csrf_token %}
                     <input type="hidden" name="product_id" value="{{ product.id }}">
-                    <input type="hidden" name="product_type" value="{{ product_type }}">
                     <input type="hidden" name="next" value="{% url 'store_cart' %}">
                     <input type="number" name="quantity" value="1" min="1" max="{{ product.stock }}" class="form-control" style="width:100px">
                     <button type="submit" class="btn btn-primary-custom btn-lg flex-grow-1">

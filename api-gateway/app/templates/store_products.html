@@ -92,8 +92,8 @@
                 <div class="col-6 col-md-4">
                     <div class="card product-card h-100 shadow-sm">
                         <a href="{% url 'store_product_detail' product.id %}">
-                            {% if product.images %}
-                            <img src="{{ product.images.0.image_url }}" class="card-img-top product-img" alt="{{ product.name }}" style="height: 200px; object-fit: cover;">
+                            {% if product.primary_image %}
+                            <img src="{{ product.primary_image.image_url }}" class="card-img-top product-img" alt="{{ product.name }}" style="height: 200px; object-fit: cover;">
                             {% else %}
                             <img src="https://via.placeholder.com/400x300?text={{ product.name|urlencode }}" class="card-img-top product-img" alt="{{ product.name }}" style="height: 200px; object-fit: cover;">
                             {% endif %}
