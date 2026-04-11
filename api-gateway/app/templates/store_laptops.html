@@ -1,55 +1,50 @@
 {% extends 'store_base.html' %}
 
-{% block title %}Laptops - TechStore{% endblock %}
+{% block title %}Laptop - NovaMart{% endblock %}
 
 {% block content %}
 <div class="container py-5">
     <div class="row">
-        <!-- Filter Sidebar -->
         <div class="col-lg-3 mb-4">
-            <div class="card shadow-sm border-0 rounded-4">
-                <div class="card-body p-4">
-                    <h5 class="fw-bold mb-4"><i class="bi bi-funnel me-2"></i>Filters</h5>
-                    <form method="get">
-                        <div class="mb-3">
-                            <label class="form-label fw-semibold">Search</label>
-                            <input type="text" name="q" class="form-control" placeholder="Product name..." value="{{ q }}">
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label fw-semibold">Brand</label>
-                            <select name="brand" class="form-select">
-                                <option value="">All Brands</option>
-                                {% for brand in brands %}
-                                <option value="{{ brand }}" {% if selected_brand == brand %}selected{% endif %}>{{ brand }}</option>
-                                {% endfor %}
-                            </select>
-                        </div>
-                        <button type="submit" class="btn btn-primary-custom w-100">Apply</button>
-                    </form>
-                </div>
+            <div class="card-unified p-4">
+                <h5 class="fw-bold mb-4"><i class="bi bi-funnel me-2"></i>Bộ lọc</h5>
+                <form method="get">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Tìm kiếm</label>
+                        <input type="text" name="q" class="form-control" placeholder="Tên laptop..." value="{{ q }}">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Thương hiệu</label>
+                        <select name="brand" class="form-select">
+                            <option value="">Tất cả thương hiệu</option>
+                            {% for brand in brands %}
+                            <option value="{{ brand }}" {% if selected_brand == brand %}selected{% endif %}>{{ brand }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary-custom w-100">Áp dụng</button>
+                </form>
             </div>
         </div>
 
-        <!-- Products Grid -->
         <div class="col-lg-9">
             <div class="d-flex justify-content-between align-items-center mb-4">
-                <h2 class="fw-bold mb-0"><i class="bi bi-laptop me-2 text-primary"></i>Laptops</h2>
-                <span class="text-muted">{{ laptops|length }} products</span>
+                <h2 class="fw-bold mb-0"><i class="bi bi-laptop me-2" style="color:var(--brand-primary)"></i>Laptop</h2>
+                <span class="text-muted">{{ laptops|length }} sản phẩm</span>
             </div>
             <div class="row g-4">
                 {% for laptop in laptops %}
                 <div class="col-6 col-md-4">
                     <div class="product-card h-100">
                         <a href="{% url 'store_laptop_detail' laptop.id %}">
-                            <img src="{{ laptop.image_url|default:'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=400' }}" class="product-img" alt="{{ laptop.name }}">
+                            <img src="{{ laptop.image_url|default:'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=400' }}" class="product-img" alt="{{ laptop.name }}" onerror="handleImageError(this)">
                         </a>
                         <div class="card-body p-3">
                             <span class="stock-badge {% if laptop.stock > 0 %}in-stock{% else %}out-stock{% endif %} mb-2">
-                                {% if laptop.stock > 0 %}{{ laptop.stock }} in stock{% else %}Out of Stock{% endif %}
+                                {% if laptop.stock > 0 %}Còn hàng{% else %}Hết hàng{% endif %}
                             </span>
                             <h6 class="product-title mb-1">{{ laptop.name }}</h6>
-                            <p class="text-muted small mb-1">{{ laptop.brand }} - {{ laptop.processor }}</p>
-                            <p class="text-muted small mb-2">{{ laptop.ram }} / {{ laptop.storage }}</p>
+                            <p class="text-muted small mb-2">{{ laptop.brand }} · {{ laptop.processor }}</p>
                             <div class="d-flex justify-content-between align-items-center">
                                 <span class="product-price">${{ laptop.price|floatformat:0 }}</span>
                                 {% if customer and laptop.stock > 0 %}
@@ -68,7 +63,7 @@
                 {% empty %}
                 <div class="col-12 text-center py-5">
                     <i class="bi bi-laptop display-1 text-muted"></i>
-                    <p class="text-muted mt-3">No products found</p>
+                    <p class="text-muted mt-3">Không tìm thấy sản phẩm</p>
                 </div>
                 {% endfor %}
             </div>

@@ -1,116 +1,57 @@
 {% extends 'store_base.html' %}
 
-{% block title %}Order #{{ order.id }} - TechStore{% endblock %}
+{% block title %}Đơn #{{ order.id }} - NovaMart{% endblock %}
 
 {% block content %}
 <div class="container py-5">
     <nav aria-label="breadcrumb" class="mb-4">
         <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="{% url 'store_home' %}">Home</a></li>
-            <li class="breadcrumb-item"><a href="{% url 'store_orders' %}">Orders</a></li>
-            <li class="breadcrumb-item active">Order #{{ order.id }}</li>
+            <li class="breadcrumb-item"><a href="{% url 'store_home' %}">Trang chủ</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'store_orders' %}">Đơn hàng</a></li>
+            <li class="breadcrumb-item active">Đơn #{{ order.id }}</li>
         </ol>
     </nav>
 
     <div class="row g-4">
-        <!-- Order Info -->
         <div class="col-lg-8">
-            <div class="card border-0 shadow-sm rounded-4 mb-4">
-                <div class="card-body p-4">
-                    <div class="d-flex justify-content-between align-items-start mb-4">
-                        <div>
-                            <h4 class="fw-bold mb-1">Order #{{ order.id }}</h4>
-                            <small class="text-muted">Placed on {{ order.created_at }}</small>
-                        </div>
-                        {% if order.status == 'pending' %}
-                            <span class="badge bg-warning fs-6 px-3 py-2">Pending</span>
-                        {% elif order.status == 'confirmed' %}
-                            <span class="badge bg-info fs-6 px-3 py-2">Confirmed</span>
-                        {% elif order.status == 'processing' %}
-                            <span class="badge bg-primary fs-6 px-3 py-2">Processing</span>
-                        {% elif order.status == 'shipping' %}
-                            <span class="badge bg-primary fs-6 px-3 py-2">Shipping</span>
-                        {% elif order.status == 'delivered' %}
-                            <span class="badge bg-success fs-6 px-3 py-2">Delivered</span>
-                        {% elif order.status == 'cancelled' %}
-                            <span class="badge bg-danger fs-6 px-3 py-2">Cancelled</span>
-                        {% endif %}
+            <div class="card-unified p-4 mb-4">
+                <div class="d-flex justify-content-between align-items-start mb-4">
+                    <div>
+                        <h4 class="fw-bold mb-1">Đơn #{{ order.id }}</h4>
+                        <small class="text-muted">Ngày đặt: {{ order.created_at }}</small>
                     </div>
-
-                    <!-- Order Timeline -->
-                    <div class="d-flex justify-content-between mb-4 position-relative">
-                        <div class="position-absolute w-100" style="top:15px;left:0;height:2px;background:#e2e8f0;z-index:0"></div>
-                        {% with statuses='pending,confirmed,shipping,delivered' %}
-                        {% for s in statuses.split %}
-                        <div class="text-center position-relative" style="z-index:1">
-                            <div class="rounded-circle d-inline-flex align-items-center justify-content-center {% if order.status == s or forloop.counter0 < statuses.split|length and order.status in 'confirmed,shipping,delivered' and s == 'pending' or order.status in 'shipping,delivered' and s == 'confirmed' or order.status == 'delivered' and s == 'shipping' %}bg-success text-white{% else %}bg-light text-muted{% endif %}" style="width:35px;height:35px">
-                                <i class="bi bi-{% if s == 'pending' %}hourglass{% elif s == 'confirmed' %}check{% elif s == 'shipping' %}truck{% else %}house-check{% endif %}"></i>
-                            </div>
-                            <small class="d-block mt-2 text-muted">{% if s == 'pending' %}Pending{% elif s == 'confirmed' %}Confirmed{% elif s == 'shipping' %}Shipping{% else %}Delivered{% endif %}</small>
-                        </div>
-                        {% endfor %}
-                        {% endwith %}
-                    </div>
-
-                    <!-- Order Items -->
-                    <h5 class="fw-bold mb-3">Products</h5>
-                    {% for item in order.items %}
-                    <div class="d-flex justify-content-between align-items-center py-3 border-bottom">
-                        <div class="d-flex align-items-center">
-                            <div class="bg-light rounded p-2 me-3">
-                                <i class="bi bi-box-seam fs-4 text-primary"></i>
-                            </div>
-                            <div>
-                                <h6 class="mb-0 fw-semibold">{{ item.product_name }}</h6>
-                                <small class="text-muted">Qty x {{ item.quantity }}</small>
-                            </div>
-                        </div>
-                        <span class="fw-bold">{{ item.price|floatformat:0 }}đ</span>
-                    </div>
-                    {% endfor %}
+                    <span class="badge bg-light text-dark border">{{ order.status|title }}</span>
                 </div>
+
+                <h5 class="fw-bold mb-3">Sản phẩm</h5>
+                {% for item in order.items %}
+                <div class="d-flex justify-content-between align-items-center py-3 border-bottom">
+                    <div>
+                        <h6 class="mb-0 fw-semibold">{{ item.product_name }}</h6>
+                        <small class="text-muted">SL x {{ item.quantity }}</small>
+                    </div>
+                    <span class="fw-bold">{{ item.price|floatformat:0 }}đ</span>
+                </div>
+                {% endfor %}
             </div>
         </div>
 
-        <!-- Order Summary -->
         <div class="col-lg-4">
-            <div class="card border-0 shadow-sm rounded-4 mb-4">
-                <div class="card-body p-4">
-                    <h5 class="fw-bold mb-4">Payment Information</h5>
-                    <div class="d-flex justify-content-between mb-2">
-                        <span class="text-muted">Subtotal</span>
-                        <span>{{ order.total_price|floatformat:0 }}đ</span>
-                    </div>
-                    <div class="d-flex justify-content-between mb-3">
-                        <span class="text-muted">Shipping Fee</span>
-                        <span>{{ order.shipping_fee|floatformat:0 }}đ</span>
-                    </div>
-                    <hr>
-                    <div class="d-flex justify-content-between">
-                        <span class="fw-bold fs-5">Total</span>
-                        <span class="fw-bold fs-5 text-primary">{{ order.grand_total|floatformat:0 }}đ</span>
-                    </div>
-                    <div class="mt-3">
-                        <small class="text-muted"><i class="bi bi-credit-card me-1"></i>{{ order.payment_method_display }}</small><br>
-                        <small class="text-muted"><i class="bi bi-wallet2 me-1"></i>{{ order.payment_status_display }}</small>
-                    </div>
-                </div>
+            <div class="card-unified p-4 mb-4">
+                <h5 class="fw-bold mb-4">Thanh toán</h5>
+                <div class="d-flex justify-content-between mb-2"><span class="text-muted">Tạm tính</span><span>{{ order.total_price|floatformat:0 }}đ</span></div>
+                <div class="d-flex justify-content-between mb-3"><span class="text-muted">Phí vận chuyển</span><span>{{ order.shipping_fee|floatformat:0 }}đ</span></div>
+                <hr>
+                <div class="d-flex justify-content-between"><span class="fw-bold fs-5">Tổng</span><span class="fw-bold fs-5" style="color:var(--brand-primary)">{{ order.grand_total|floatformat:0 }}đ</span></div>
             </div>
 
-            <div class="card border-0 shadow-sm rounded-4 mb-4">
-                <div class="card-body p-4">
-                    <h5 class="fw-bold mb-3">Shipping Address</h5>
-                    <p class="mb-2"><i class="bi bi-geo-alt text-primary me-2"></i>{{ order.shipping_address }}</p>
-                    {% if order.tracking_number %}
-                    <p class="mb-0"><i class="bi bi-truck text-primary me-2"></i>Tracking: {{ order.tracking_number }}</p>
-                    {% endif %}
-                </div>
+            <div class="card-unified p-4 mb-4">
+                <h5 class="fw-bold mb-3">Địa chỉ giao hàng</h5>
+                <p class="mb-0">{{ order.shipping_address }}</p>
             </div>
 
             {% if order.status == 'pending' or order.status == 'confirmed' %}
-            <a href="{% url 'store_cancel_order' order.id %}" class="btn btn-outline-danger w-100" onclick="return confirm('Are you sure you want to cancel this order?')">
-                <i class="bi bi-x-circle me-2"></i>Cancel Order
-            </a>
+            <a href="{% url 'store_cancel_order' order.id %}" class="btn btn-outline-danger w-100" onclick="return confirm('Bạn có chắc muốn hủy đơn hàng này?')">Hủy đơn hàng</a>
             {% endif %}
         </div>
     </div>
