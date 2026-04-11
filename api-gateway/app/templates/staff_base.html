@@ -17,22 +17,12 @@
             <h4><i class="bi bi-stars me-2"></i>NovaMart Control Center</h4>
         </div>
         <nav class="sidebar-menu">
-            <a href="{% url 'staff_dashboard' %}" class="sidebar-link {% if request.path == '/staff/' %}active{% endif %}">
-                <i class="bi bi-speedometer2"></i>Bảng điều khiển
-            </a>
-            <a href="{% url 'staff_laptops' %}" class="sidebar-link {% if 'laptop' in request.path %}active{% endif %}">
-                <i class="bi bi-laptop"></i>Quản lý laptop
-            </a>
-            <a href="{% url 'staff_mobiles' %}" class="sidebar-link {% if 'mobile' in request.path %}active{% endif %}">
-                <i class="bi bi-phone"></i>Quản lý mobile
-            </a>
-            <a href="{% url 'staff_orders' %}" class="sidebar-link {% if 'orders' in request.path %}active{% endif %}">
-                <i class="bi bi-box-seam"></i>Quản lý đơn hàng
-            </a>
+            <a href="{% url 'staff_dashboard' %}" class="sidebar-link {% if request.path == '/staff/' %}active{% endif %}"><i class="bi bi-speedometer2"></i>Bảng điều khiển</a>
+            <a href="{% url 'staff_laptops' %}" class="sidebar-link {% if 'laptop' in request.path %}active{% endif %}"><i class="bi bi-laptop"></i>Quản lý laptop</a>
+            <a href="{% url 'staff_mobiles' %}" class="sidebar-link {% if 'mobile' in request.path %}active{% endif %}"><i class="bi bi-phone"></i>Quản lý mobile</a>
+            <a href="{% url 'staff_orders' %}" class="sidebar-link {% if 'orders' in request.path %}active{% endif %}"><i class="bi bi-box-seam"></i>Quản lý đơn hàng</a>
             <hr class="border-secondary mx-3">
-            <a href="{% url 'staff_logout' %}" class="sidebar-link text-danger">
-                <i class="bi bi-box-arrow-left"></i>Đăng xuất
-            </a>
+            <a href="{% url 'staff_logout' %}" class="sidebar-link text-danger"><i class="bi bi-box-arrow-left"></i>Đăng xuất</a>
         </nav>
     </aside>
 
@@ -41,18 +31,13 @@
             <h5 class="mb-0 fw-bold">{% block page_title %}Bảng điều khiển{% endblock %}</h5>
             <div class="d-flex align-items-center">
                 <span class="text-muted me-3">Xin chào, <strong>{{ staff.name }}</strong></span>
-                <div class="btn-gradient rounded-circle d-flex align-items-center justify-content-center" style="width:40px;height:40px">
-                    <i class="bi bi-person"></i>
-                </div>
+                <div class="btn-gradient rounded-circle d-flex align-items-center justify-content-center" style="width:40px;height:40px"><i class="bi bi-person"></i></div>
             </div>
         </div>
 
         {% if messages %}
         {% for message in messages %}
-        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
-            {{ message }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">{{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
         {% endfor %}
         {% endif %}
 

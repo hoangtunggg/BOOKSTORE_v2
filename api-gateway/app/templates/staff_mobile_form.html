@@ -19,7 +19,7 @@
             <div class="col-12"><label class="form-label fw-semibold">Image URL</label><input type="url" name="image_url" class="form-control" value="{{ mobile.image_url }}"></div>
             <div class="col-12"><label class="form-label fw-semibold">Mô tả</label><textarea name="description" class="form-control" rows="3">{{ mobile.description }}</textarea></div>
         </div>
-        <div class="mt-4 d-flex gap-2"><button type="submit" class="btn btn-primary-custom">{% if action == 'add' %}Thêm mới{% else %}Cập nhật{% endif %}</button><a href="{% url 'staff_mobiles' %}" class="btn btn-outline-secondary">Hủy</a></div>
+        <div class="mt-4 d-flex gap-2"><button type="submit" class="btn btn-primary-custom">{% if action == 'add' %}Thêm mới{% else %}Cập nhật{% endif %}</button><a href="{% url 'staff_mobiles' %}" class="btn btn-outline-primary">Hủy</a></div>
     </form>
 </div>
 {% endblock %}

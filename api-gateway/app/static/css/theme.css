@@ -1,27 +1,28 @@
 :root {
   --brand-primary: #7c3aed;
-  --brand-secondary: #ec4899;
-  --brand-accent: #06b6d4;
+  --brand-secondary: #06b6d4;
+  --brand-accent: #ec4899;
   --brand-success: #10b981;
-  --brand-warning: #f59e0b;
-  --brand-danger: #ef4444;
-  --surface-bg: #f8fafc;
-  --surface-card: #ffffff;
-  --text-primary: #0f172a;
-  --text-muted: #64748b;
-  --border-soft: #e2e8f0;
+  --brand-warning: #eab308;
+  --brand-danger: #f43f5e;
+  --surface-bg: #0b1020;
+  --surface-elevated: #11182d;
+  --surface-card: #161f38;
+  --text-primary: #f8fafc;
+  --text-muted: #94a3b8;
+  --border-soft: #24314f;
   --radius-sm: 10px;
   --radius-md: 14px;
   --radius-lg: 18px;
-  --shadow-card: 0 12px 36px rgba(15, 23, 42, 0.12);
+  --shadow-card: 0 16px 40px rgba(2, 6, 23, 0.45);
   --transition-base: all 0.25s ease;
-  --brand-gradient: linear-gradient(135deg, #7c3aed 0%, #ec4899 55%, #06b6d4 100%);
+  --brand-gradient: linear-gradient(135deg, #7c3aed 0%, #06b6d4 55%, #ec4899 100%);
 }
 
 * { font-family: 'Inter', sans-serif; }
 
 body {
-  background: var(--surface-bg);
+  background: radial-gradient(circle at top right, #11182d 0%, #0b1020 45%, #080c18 100%);
   color: var(--text-primary);
 }
 
@@ -38,7 +39,7 @@ body {
 .btn-gradient:hover,
 .btn-primary-custom:hover {
   transform: translateY(-1px);
-  box-shadow: 0 10px 26px rgba(124, 58, 237, 0.3);
+  box-shadow: 0 12px 28px rgba(124, 58, 237, 0.45);
   color: #fff;
 }
 
@@ -50,7 +51,7 @@ body {
 }
 
 .card-unified {
-  background: var(--surface-card);
+  background: linear-gradient(180deg, #192445 0%, var(--surface-card) 100%);
   border: 1px solid var(--border-soft);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
@@ -59,3 +60,22 @@ body {
 .novamart-hero {
   background: var(--brand-gradient);
 }
+
+.form-control,
+.form-select,
+.input-group-text {
+  background: #0f1730;
+  border-color: var(--border-soft);
+  color: var(--text-primary);
+}
+
+.form-control::placeholder { color: #64748b; }
+.form-control:focus,
+.form-select:focus {
+  background: #111b35;
+  color: var(--text-primary);
+  border-color: #4c1d95;
+  box-shadow: 0 0 0 0.2rem rgba(124, 58, 237, 0.2);
+}
+
+.text-muted { color: var(--text-muted) !important; }

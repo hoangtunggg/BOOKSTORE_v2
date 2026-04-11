@@ -1,4 +1,4 @@
-# Kế hoạch cập nhật giao diện hệ thống (Rebranding + Unified Theme)
+# Kế hoạch cập nhật giao diện hệ thống (Dark Marketplace Theme)
 
 **Ngày cập nhật:** 2026-04-11  
 **Phạm vi:** Toàn bộ giao diện người dùng (`store`) và quản trị (`staff`) qua `api-gateway/app/templates/`.
@@ -7,10 +7,11 @@
 
 ## 1) Mục tiêu kinh doanh và UX
 
-- Đổi nhận diện thương hiệu để hiện đại, dễ nhớ, tăng mức độ tin tưởng.
-- Làm màu sắc nổi bật hơn nhưng vẫn dễ đọc, thân thiện với hành vi mua sắm.
+- Chuyển giao diện sang phong cách marketplace hiện đại, dày thông tin, tập trung chuyển đổi (lấy cảm hứng từ các sàn TMĐT lớn).
+- Dùng tông tối bắt mắt, không dùng tông cam làm chủ đạo.
 - Đồng bộ toàn bộ giao diện theo một chủ đề duy nhất (store + staff), tránh rời rạc.
 - Tăng khả năng chuyển đổi ở các trang quan trọng: Home, Products, Product Detail, Cart, Checkout, Login/Register.
+- Nâng mức nhận diện bằng danh mục dạng icon bắt mắt + banner lớn giàu thị giác.
 
 ---
 
@@ -29,24 +30,27 @@
 
 ---
 
-## 3) Design System thống nhất
+## 3) Design System thống nhất (Dark + High Contrast)
 
-## 3.1 Màu sắc chủ đề (đề xuất)
+## 3.1 Màu sắc chủ đề (không dùng cam)
 
-- `--brand-primary`: `#7C3AED` (tím hiện đại)
-- `--brand-secondary`: `#EC4899` (hồng magenta tạo điểm nhấn)
-- `--brand-accent`: `#06B6D4` (cyan cho cảm giác công nghệ)
-- `--surface-bg`: `#F8FAFC`
-- `--surface-card`: `#FFFFFF`
-- `--text-primary`: `#0F172A`
-- `--text-muted`: `#64748B`
+- `--brand-primary`: `#7C3AED` (tím neon)
+- `--brand-secondary`: `#06B6D4` (cyan sáng)
+- `--brand-accent`: `#EC4899` (magenta highlight)
+- `--surface-bg`: `#0B1020` (nền tối chính)
+- `--surface-elevated`: `#11182D`
+- `--surface-card`: `#161F38`
+- `--text-primary`: `#F8FAFC`
+- `--text-muted`: `#94A3B8`
+- `--border-soft`: `#24314F`
 - `--success`: `#10B981`
-- `--warning`: `#F59E0B`
-- `--danger`: `#EF4444`
+- `--warning`: `#EAB308` (vàng, không cam)
+- `--danger`: `#F43F5E`
 
 ## 3.2 Gradient thương hiệu
 
-- Hero/CTA: `linear-gradient(135deg, #7C3AED 0%, #EC4899 55%, #06B6D4 100%)`
+- Hero/CTA: `linear-gradient(135deg, #7C3AED 0%, #06B6D4 55%, #EC4899 100%)`
+- Banner phụ: `linear-gradient(135deg, #11182D 0%, #1D2A4A 100%)`
 
 ## 3.3 Typography
 
@@ -60,12 +64,18 @@
 ## 3.4 UI tokens dùng chung
 
 - Border radius chuẩn: 10 / 14 / 18
-- Shadow chuẩn card: `0 12px 36px rgba(15, 23, 42, 0.12)`
+- Shadow chuẩn card: `0 16px 40px rgba(2, 6, 23, 0.45)`
 - Transition chuẩn: `0.25s ease`
 - Button chuẩn:
-  - Primary gradient
-  - Secondary outline
+  - Primary gradient (tím/cyan/magenta)
+  - Secondary outline (nền tối + viền sáng)
   - Hover có nâng nhẹ + bóng
+- Danh mục chuẩn:
+  - Icon tròn/bo góc, màu nền gradient nhẹ
+  - Label ngắn, dễ quét nhanh
+- Banner chuẩn:
+  - Hero banner + 2-4 mini banner theo campaign
+  - Có CTA rõ ràng (Mua ngay / Xem ưu đãi)
 
 ---
 
@@ -116,28 +126,37 @@ Hiện CSS inline ở `store_base.html` và `staff_base.html`. Cần:
 
 - Navbar, Footer, Product Card, Filter Panel, Alert, Modal, Table, Form Input dùng cùng class design system.
 - Đồng bộ icon style (`bootstrap-icons`), spacing, border-radius.
+- Bổ sung cụm component marketplace:
+  - `category-icon-grid`
+  - `campaign-banner`
+  - `flash-sale-strip`
+  - `quick-filter-chip`
 
 ## 5.3 Chuẩn hóa thông điệp thương hiệu
 
 - Đổi toàn bộ text cũ `TechStore` sang `NovaMart`.
 - Đồng bộ tagline:
   - "Mua sắm đa ngành hàng, trải nghiệm hiện đại mỗi ngày".
+- Lưu ý định hướng:
+  - Chỉ lấy cảm hứng bố cục marketplace, không sao chép 1:1 giao diện của bất kỳ thương hiệu cụ thể nào.
 
 ---
 
 ## 6) Lộ trình triển khai theo phase
 
-## Phase 1: Foundation Theme
+## Phase 1: Foundation Theme (Dark)
 
-- Thiết lập màu + token + typography dùng chung.
+- Thiết lập màu + token + typography dùng chung theo tông tối.
 - Cập nhật `store_base.html` và `staff_base.html`.
 - Đổi tên thương hiệu toàn cục.
 
 **Kết quả:** 2 layout gốc thống nhất phong cách.
 
-## Phase 2: Store Experience
+## Phase 2: Store Experience (Marketplace)
 
 - Cập nhật Home, Products, Product Detail, Cart, Checkout flow.
+- Triển khai cụm danh mục bằng icon bắt mắt (grid 8-12 mục ở Home).
+- Triển khai hero banner lớn + mini banner campaign.
 - Tối ưu CTA và hierarchy (nút mua, giá, ưu đãi, trust badges).
 - Nâng chất lượng hình ảnh hiển thị + fallback ảnh đồng bộ.
 
@@ -145,14 +164,14 @@ Hiện CSS inline ở `store_base.html` và `staff_base.html`. Cần:
 
 ## Phase 3: Staff/Admin Experience
 
-- Đồng bộ dashboard quản trị với cùng system token.
+- Đồng bộ dashboard quản trị với cùng system token tông tối.
 - Cải thiện table readability, form edit/add, trạng thái đơn hàng.
 
 **Kết quả:** nội bộ vận hành nhanh, ít lỗi thao tác hơn.
 
 ## Phase 4: QA + Polish
 
-- Cross-page visual QA, responsive QA, dark spots UI.
+- Cross-page visual QA, responsive QA, dark mode consistency.
 - Sửa inconsistency nhỏ (spacing, màu, cỡ chữ, hover/focus states).
 
 ---
@@ -163,6 +182,9 @@ Hiện CSS inline ở `store_base.html` và `staff_base.html`. Cần:
 - [ ] Không còn tên thương hiệu cũ trong title/navbar/footer/messages chính.
 - [ ] Button primary/secondary thống nhất behavior.
 - [ ] Form input + table + badge có style nhất quán.
+- [ ] Không có thành phần chủ đạo dùng tông cam.
+- [ ] Home có category icon grid bắt mắt (đủ icon + label + hover state).
+- [ ] Home có hero banner + mini banner campaign rõ CTA.
 - [ ] Tất cả trang chính responsive tốt ở mobile/tablet/desktop.
 - [ ] Ảnh sản phẩm hiển thị rõ, fallback đồng bộ.
 - [ ] Không có lỗi template/render sau khi đổi style.
@@ -172,6 +194,8 @@ Hiện CSS inline ở `store_base.html` và `staff_base.html`. Cần:
 ## 8) Tiêu chí đánh giá hiệu quả sau cập nhật
 
 - Tỷ lệ click CTA tại Home/Products tăng.
+- Tỷ lệ click vào khối danh mục icon tăng.
+- Tỷ lệ click banner campaign tăng.
 - Thời gian ở lại trang sản phẩm tăng.
 - Tỷ lệ bỏ giỏ hàng giảm.
 - Staff thao tác quản trị (thêm/sửa sản phẩm, xử lý đơn) nhanh hơn.
@@ -189,13 +213,17 @@ Hiện CSS inline ở `store_base.html` và `staff_base.html`. Cần:
 - **Rủi ro:** ảnh nặng làm chậm tải trang.  
   **Giảm thiểu:** dùng ảnh có tham số tối ưu kích thước/chất lượng, lazy-load khi cần.
 
+- **Rủi ro:** giao diện giống quá mức với nền tảng cụ thể.  
+  **Giảm thiểu:** chỉ áp dụng pattern chung của marketplace, giữ nhận diện NovaMart riêng.
+
 ---
 
 ## 10) Kế hoạch thực thi ngay (đề xuất thứ tự)
 
-1. Chốt brand mới: **NovaMart**.
-2. Tạo `theme.css` + chuẩn token.
-3. Refactor `store_base.html` + `staff_base.html`.
-4. Rollout lần lượt: Home → Products → Product Detail → Cart/Checkout.
-5. Rollout toàn bộ staff pages.
-6. QA tổng và tinh chỉnh cuối.
+1. Chốt hướng visual: **Dark Marketplace NovaMart** (không cam).
+2. Cập nhật token màu tối trong `theme.css`.
+3. Refactor `store_base.html` + `staff_base.html` theo dark layout.
+4. Triển khai Home mới: hero banner + mini banner + category icon grid.
+5. Rollout tiếp: Products → Product Detail → Cart/Checkout.
+6. Rollout toàn bộ staff pages cùng tông tối.
+7. QA tổng + tối ưu responsive + polish cuối.

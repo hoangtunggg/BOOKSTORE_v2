@@ -1,37 +1,39 @@
-.staff-shell { background: var(--surface-bg); }
+.staff-shell { background: radial-gradient(circle at top right, #121a31 0%, #0b1020 55%, #080c18 100%); }
 .sidebar {
   width: 260px;
   min-height: 100vh;
-  background: #1e1b4b;
+  background: #090f20;
+  border-right: 1px solid #1f2a44;
   position: fixed;
   left: 0;
   top: 0;
   z-index: 1000;
 }
-.sidebar-brand { padding: 1.5rem; border-bottom: 1px solid rgba(255, 255, 255, 0.12); }
+.sidebar-brand { padding: 1.5rem; border-bottom: 1px solid #1f2a44; }
 .sidebar-brand h4 { color: #fff; font-weight: 700; margin: 0; }
 .sidebar-menu { padding: 1rem 0; }
 .sidebar-link {
   display: flex;
   align-items: center;
   padding: 0.75rem 1.5rem;
-  color: #cbd5e1;
+  color: #94a3b8;
   text-decoration: none;
   transition: var(--transition-base);
 }
 .sidebar-link:hover,
 .sidebar-link.active {
-  background: rgba(236, 72, 153, 0.2);
+  background: linear-gradient(90deg, rgba(124,58,237,0.24), rgba(6,182,212,0.16));
   color: #fff;
 }
 .sidebar-link i { width: 24px; margin-right: 12px; font-size: 1.1rem; }
 
 .main-content { margin-left: 260px; padding: 2rem; }
 .topbar {
-  background: #fff;
-  padding: 1rem 2rem;
-  margin: -2rem -2rem 2rem -2rem;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  background: #101a31;
+  border: 1px solid #223156;
+  border-radius: 14px;
+  padding: 1rem 1.25rem;
+  margin: 0 0 1.2rem 0;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -39,10 +41,12 @@
 
 .stat-card,
 .card-custom {
-  background: #fff;
+  background: linear-gradient(180deg, #182441 0%, #141f38 100%);
+  border: 1px solid #293b62;
   border-radius: 16px;
   padding: 1.25rem;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+  box-shadow: var(--shadow-card);
+  color: #e2e8f0;
 }
 .stat-icon {
   width: 50px;
@@ -55,17 +59,23 @@
 }
 
 .staff-login-page {
-  background: var(--brand-gradient);
+  background: radial-gradient(circle at top, #171f39 0%, #0b1020 70%);
   min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 .staff-login-card {
-  background: #fff;
+  background: linear-gradient(180deg, #182441 0%, #121b33 100%);
+  border: 1px solid #2a3d64;
   border-radius: 20px;
   padding: 3rem;
-  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.35);
   width: 100%;
   max-width: 420px;
+  color: #e2e8f0;
 }
+
+.table { --bs-table-bg: transparent; --bs-table-color: #e2e8f0; }
+.table thead { --bs-table-bg: #101a31; --bs-table-color: #cbd5e1; }
+.form-select { background-color: #0f1730; color: #e2e8f0; border-color: #2a3d64; }

@@ -14,7 +14,7 @@
                 <div class="p-0">
                     <div id="chat-messages" class="p-3" style="height: 400px; overflow-y: auto;">
                         <div class="chat-message assistant">
-                            <div class="message-content bg-light rounded p-3 mb-3">
+                            <div class="message-content  rounded p-3 mb-3">
                                 <strong>Trợ lý AI:</strong>
                                 <p class="mb-0 mt-2">Xin chào! Mình có thể tư vấn sản phẩm, bảo hành, đổi trả và theo dõi đơn hàng cho bạn.</p>
                             </div>
@@ -33,9 +33,9 @@
             <div class="mt-4">
                 <h6 class="text-muted mb-3">Câu hỏi gợi ý</h6>
                 <div class="d-flex flex-wrap gap-2">
-                    <button class="btn btn-outline-secondary btn-sm quick-question" data-question="Tư vấn laptop cho sinh viên ngân sách 15 triệu">💻 Laptop cho sinh viên</button>
-                    <button class="btn btn-outline-secondary btn-sm quick-question" data-question="Điện thoại chụp ảnh đẹp dưới 10 triệu">📱 Điện thoại chụp ảnh</button>
-                    <button class="btn btn-outline-secondary btn-sm quick-question" data-question="Chính sách bảo hành như thế nào?">🔧 Chính sách bảo hành</button>
+                    <button class="btn btn-outline-primary btn-sm quick-question" data-question="Tư vấn laptop cho sinh viên ngân sách 15 triệu">💻 Laptop cho sinh viên</button>
+                    <button class="btn btn-outline-primary btn-sm quick-question" data-question="Điện thoại chụp ảnh đẹp dưới 10 triệu">📱 Điện thoại chụp ảnh</button>
+                    <button class="btn btn-outline-primary btn-sm quick-question" data-question="Chính sách bảo hành như thế nào?">🔧 Chính sách bảo hành</button>
                 </div>
             </div>
         </div>
@@ -88,7 +88,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const div = document.createElement('div');
         div.className = `chat-message ${role}`;
         const label = role === 'user' ? 'Bạn' : 'Trợ lý AI';
-        const bgClass = role === 'user' ? '' : 'bg-light';
+        const bgClass = role === 'user' ? '' : '';
         div.innerHTML = `<div class="message-content ${bgClass} rounded p-3 mb-3"><strong>${label}:</strong><p class="mb-0 mt-2">${content.replace(/\n/g, '<br>')}</p></div>`;
         chatMessages.appendChild(div);
         chatMessages.scrollTop = chatMessages.scrollHeight;
