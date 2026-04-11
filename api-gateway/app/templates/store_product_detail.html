@@ -17,9 +17,9 @@
         <div class="col-lg-5">
             <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
                 {% if product.primary_image %}
-                <img src="{{ product.primary_image.image_url }}" class="img-fluid" alt="{{ product.name }}">
+                <img src="{{ product.primary_image.image_url }}" class="img-fluid" alt="{{ product.name }}" onerror="handleImageError(this)">
                 {% else %}
-                <img src="https://images.unsplash.com/photo-1472851294608-062f824d29cc?w=600" class="img-fluid" alt="{{ product.name }}">
+                <img src="https://images.unsplash.com/photo-1472851294608-062f824d29cc?w=600" class="img-fluid" alt="{{ product.name }}" onerror="handleImageError(this)">
                 {% endif %}
             </div>
         </div>

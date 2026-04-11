@@ -28,7 +28,11 @@
                                 <tr>
                                     <td class="ps-4">
                                         <div class="d-flex align-items-center">
-                                            <img src="{{ item.product.image_url|default:'https://via.placeholder.com/60' }}" class="rounded" width="60" height="60" style="object-fit:cover" alt="">
+                                            {% if item.product.primary_image %}
+                                            <img src="{{ item.product.primary_image.image_url }}" class="rounded" width="60" height="60" style="object-fit:cover" alt="" onerror="handleImageError(this)">
+                                            {% else %}
+                                            <img src="https://via.placeholder.com/60" class="rounded" width="60" height="60" style="object-fit:cover" alt="" onerror="handleImageError(this)">
+                                            {% endif %}
                                             <div class="ms-3">
                                                 <h6 class="mb-0 fw-semibold">{{ item.product.name }}</h6>
                                                 <small class="text-muted">{{ item.product.category_name }}{% if item.product.brand_name %} - {{ item.product.brand_name }}{% endif %}</small>

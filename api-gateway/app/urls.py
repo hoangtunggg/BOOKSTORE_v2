@@ -21,7 +21,7 @@ urlpatterns = [
     path('store/mobiles/', views.store_mobiles, name='store_mobiles'),
     path('store/mobile/<int:pk>/', views.store_mobile_detail, name='store_mobile_detail'),
     path('store/products/', views.store_products, name='store_products'),
-    path('store/product/<int:pk>/', views.store_product_detail, name='store_product_detail'),
+    path('store/product/<int:product_id>/', views.store_product_detail, name='store_product_detail'),
 
     # Cart
     path('store/cart/', views.store_cart, name='store_cart'),
