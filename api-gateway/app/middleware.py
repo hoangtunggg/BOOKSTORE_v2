@@ -2,6 +2,7 @@ import jwt
 import requests
 from django.conf import settings
 from django.http import JsonResponse
+from .metrics_store import record_auth
 
 
 # Public paths that don't require authentication
@@ -109,6 +110,16 @@ def _validate_token(token):
         return None
 
 
+def _extract_roles(claims):
+    if not claims:
+        return set()
+    claim_roles = claims.get('roles')
+    if isinstance(claim_roles, list):
+        return {role for role in claim_roles if role}
+    legacy_role = claims.get('role')
+    return {legacy_role} if legacy_role else set()
+
+
 class JWTValidationMiddleware:
     """Middleware for JWT validation and role-based access control"""
 
@@ -134,6 +145,7 @@ class JWTValidationMiddleware:
         # Check if path requires authentication
         requires_auth = any(path.startswith(prefix) for prefix in PROTECTED_PATH_PREFIXES)
         if requires_auth and not claims:
+            record_auth(False)
             # For web routes, redirect to login
             if not path.startswith('/api/'):
                 from django.shortcuts import redirect
@@ -143,11 +155,15 @@ class JWTValidationMiddleware:
         # Check role-based access
         for prefix, required_roles in ROLE_REQUIRED_PREFIXES.items():
             if path.startswith(prefix):
-                user_role = claims.get('role') if claims else None
-                if user_role not in required_roles:
+                user_roles = _extract_roles(claims)
+                if user_roles.isdisjoint(required_roles):
+                    record_auth(False)
                     if not path.startswith('/api/'):
                         from django.shortcuts import redirect
                         return redirect('/store/login/')
                     return JsonResponse({'error': 'Forbidden'}, status=403)
+
+        if requires_auth and claims:
+            record_auth(True)
 
         return self.get_response(request)

@@ -5,6 +5,7 @@ urlpatterns = [
     # Home
     path('', views.home, name='home'),
     path('health/', views.health, name='health'),
+    path('metrics/', views.metrics, name='metrics'),
 
     # ==================== STORE ROUTES ====================
     path('store/', views.store_home, name='store_home'),

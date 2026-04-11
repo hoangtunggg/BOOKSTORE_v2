@@ -26,6 +26,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'app.trace_middleware.TraceContextMiddleware',
     'app.middleware.JWTValidationMiddleware',
 ]
 
@@ -75,6 +76,11 @@ PRODUCT_SERVICE_URL = os.environ.get('PRODUCT_SERVICE_URL', 'http://localhost:80
 CART_SERVICE_URL = os.environ.get('CART_SERVICE_URL', 'http://localhost:8005')
 ORDER_SERVICE_URL = os.environ.get('ORDER_SERVICE_URL', 'http://localhost:8006')
 AI_SERVICE_URL = os.environ.get('AI_SERVICE_URL', 'http://localhost:8010')
+CATALOG_SERVICE_URL = os.environ.get('CATALOG_SERVICE_URL', 'http://localhost:8008')
+LAPTOP_SERVICE_URL = os.environ.get('LAPTOP_SERVICE_URL', 'http://localhost:8011')
+MOBILE_SERVICE_URL = os.environ.get('MOBILE_SERVICE_URL', 'http://localhost:8012')
+ENABLE_LAPTOP_SERVICE = os.environ.get('ENABLE_LAPTOP_SERVICE', 'false').lower() == 'true'
+ENABLE_MOBILE_SERVICE = os.environ.get('ENABLE_MOBILE_SERVICE', 'false').lower() == 'true'
 
 # JWT Configuration
 JWT_SECRET_KEY = os.environ.get('JWT_SECRET_KEY', SECRET_KEY)
@@ -84,3 +90,17 @@ JWT_AUDIENCE = os.environ.get('JWT_AUDIENCE', 'tunglh-clients')
 # Session configuration
 SESSION_ENGINE = 'django.contrib.sessions.backends.db'
 SESSION_COOKIE_AGE = 86400  # 24 hours
+
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'handlers': {
+        'console': {
+            'class': 'logging.StreamHandler',
+        },
+    },
+    'root': {
+        'handlers': ['console'],
+        'level': 'INFO',
+    },
+}

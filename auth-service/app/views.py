@@ -12,9 +12,11 @@ from .serializers import RegisterSerializer, LoginSerializer, TokenValidateSeria
 def _issue_token(user):
     """Generate JWT token for user"""
     now = datetime.now(timezone.utc)
+    roles = [user.role] if user.role else []
     payload = {
         'sub': str(user.id),
         'email': user.email,
+        'roles': roles,
         'role': user.role,
         'iat': int(now.timestamp()),
         'exp': int((now + timedelta(minutes=settings.JWT_ACCESS_MINUTES)).timestamp()),

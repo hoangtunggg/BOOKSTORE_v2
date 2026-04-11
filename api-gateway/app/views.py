@@ -1,9 +1,12 @@
 import requests
+import time
 from decimal import Decimal
 from django.conf import settings
 from django.shortcuts import render, redirect
 from django.contrib import messages
 from django.contrib.auth.hashers import make_password
+from django.http import JsonResponse
+from .metrics_store import record_downstream, snapshot
 
 
 # ==================== HELPER FUNCTIONS ====================
@@ -192,13 +195,53 @@ def store_product_detail(request, product_id):
 
 
 def store_laptops(request):
-    """Backward-compatible laptop route"""
-    return redirect('/store/products/?category=3')  # category 3 = Laptop
+    """Laptop route with feature-flag strangler support"""
+    if getattr(settings, 'ENABLE_LAPTOP_SERVICE', False):
+        try:
+            started = time.perf_counter()
+            response = requests.get(
+                f"{settings.LAPTOP_SERVICE_URL}/products/",
+                params=request.GET,
+                headers={'X-Trace-Id': getattr(request, 'trace_id', '')},
+                timeout=3
+            )
+            latency_ms = (time.perf_counter() - started) * 1000.0
+            record_downstream('laptop-service', response.status_code, latency_ms)
+            if response.status_code == 200:
+                products = response.json()
+                customer = get_customer_from_session(request)
+                cart_count = get_cart_count(customer['id']) if customer else 0
+                context = {'products': products, 'q': request.GET.get('q', '')}
+                context.update(get_store_base_context(customer, cart_count))
+                return render(request, 'store_products.html', context)
+        except Exception:
+            pass
+    return redirect('/store/products/?category=3')  # fallback category Laptop
 
 
 def store_mobiles(request):
-    """Backward-compatible mobile route"""
-    return redirect('/store/products/?category=2')  # category 2 = Điện thoại
+    """Mobile route with feature-flag strangler support"""
+    if getattr(settings, 'ENABLE_MOBILE_SERVICE', False):
+        try:
+            started = time.perf_counter()
+            response = requests.get(
+                f"{settings.MOBILE_SERVICE_URL}/products/",
+                params=request.GET,
+                headers={'X-Trace-Id': getattr(request, 'trace_id', '')},
+                timeout=3
+            )
+            latency_ms = (time.perf_counter() - started) * 1000.0
+            record_downstream('mobile-service', response.status_code, latency_ms)
+            if response.status_code == 200:
+                products = response.json()
+                customer = get_customer_from_session(request)
+                cart_count = get_cart_count(customer['id']) if customer else 0
+                context = {'products': products, 'q': request.GET.get('q', '')}
+                context.update(get_store_base_context(customer, cart_count))
+                return render(request, 'store_products.html', context)
+        except Exception:
+            pass
+    return redirect('/store/products/?category=2')  # fallback category Mobile
 
 
 def store_laptop_detail(request, pk):
@@ -888,8 +931,12 @@ def home(request):
 
 def health(request):
     """Health check endpoint"""
-    from django.http import JsonResponse
     return JsonResponse({'status': 'healthy'})
+
+
+def metrics(request):
+    """Basic runtime metrics for canary monitoring"""
+    return JsonResponse(snapshot())
 
 
 # ==================== AI CONSULTATION ====================

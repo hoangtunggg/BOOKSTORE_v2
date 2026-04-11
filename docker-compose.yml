@@ -98,6 +98,272 @@ services:
         condition: service_healthy
 
   # ========== PRODUCT SERVICE (Unified) ==========
+  user-service:
+    build: ./user-service
+    ports:
+      - "8004:8000"
+    command: sh -c "python manage.py makemigrations app && python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
+    volumes:
+      - ./user-service:/app
+    environment:
+      - PYTHONUNBUFFERED=1
+      - DB_ENGINE=django.db.backends.postgresql
+      - DB_NAME=user_db
+      - DB_USER=tunglh_user
+      - DB_PASSWORD=tunglh_pass
+      - DB_HOST=postgres-db
+      - DB_PORT=5432
+    depends_on:
+      postgres-db:
+        condition: service_healthy
+
+  catalog-service:
+    build: ./catalog-service
+    ports:
+      - "8008:8000"
+    command: sh -c "python manage.py makemigrations app && python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
+    volumes:
+      - ./catalog-service:/app
+    environment:
+      - PYTHONUNBUFFERED=1
+      - DB_ENGINE=django.db.backends.postgresql
+      - DB_NAME=catalog_db
+      - DB_USER=tunglh_user
+      - DB_PASSWORD=tunglh_pass
+      - DB_HOST=postgres-db
+      - DB_PORT=5432
+    depends_on:
+      postgres-db:
+        condition: service_healthy
+
+  laptop-service:
+    build: ./laptop-service
+    ports:
+      - "8011:8000"
+    command: sh -c "python manage.py makemigrations app && python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
+    volumes:
+      - ./laptop-service:/app
+    environment:
+      - PYTHONUNBUFFERED=1
+      - DB_ENGINE=django.db.backends.postgresql
+      - DB_NAME=laptop_db
+      - DB_USER=tunglh_user
+      - DB_PASSWORD=tunglh_pass
+      - DB_HOST=postgres-db
+      - DB_PORT=5432
+    depends_on:
+      postgres-db:
+        condition: service_healthy
+
+  mobile-service:
+    build: ./mobile-service
+    ports:
+      - "8012:8000"
+    command: sh -c "python manage.py makemigrations app && python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
+    volumes:
+      - ./mobile-service:/app
+    environment:
+      - PYTHONUNBUFFERED=1
+      - DB_ENGINE=django.db.backends.postgresql
+      - DB_NAME=mobile_db
+      - DB_USER=tunglh_user
+      - DB_PASSWORD=tunglh_pass
+      - DB_HOST=postgres-db
+      - DB_PORT=5432
+    depends_on:
+      postgres-db:
+        condition: service_healthy
+
+  tablet-service:
+    build: ./tablet-service
+    ports:
+      - "8013:8000"
+    command: sh -c "python manage.py makemigrations app && python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
+    volumes:
+      - ./tablet-service:/app
+    environment:
+      - PYTHONUNBUFFERED=1
+      - DB_ENGINE=django.db.backends.postgresql
+      - DB_NAME=tablet_db
+      - DB_USER=tunglh_user
+      - DB_PASSWORD=tunglh_pass
+      - DB_HOST=postgres-db
+      - DB_PORT=5432
+    depends_on:
+      postgres-db:
+        condition: service_healthy
+
+  accessory-service:
+    build: ./accessory-service
+    ports:
+      - "8014:8000"
+    command: sh -c "python manage.py makemigrations app && python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
+    volumes:
+      - ./accessory-service:/app
+    environment:
+      - PYTHONUNBUFFERED=1
+      - DB_ENGINE=django.db.backends.postgresql
+      - DB_NAME=accessory_db
+      - DB_USER=tunglh_user
+      - DB_PASSWORD=tunglh_pass
+      - DB_HOST=postgres-db
+      - DB_PORT=5432
+    depends_on:
+      postgres-db:
+        condition: service_healthy
+
+  audio-service:
+    build: ./audio-service
+    ports:
+      - "8015:8000"
+    command: sh -c "python manage.py makemigrations app && python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
+    volumes:
+      - ./audio-service:/app
+    environment:
+      - PYTHONUNBUFFERED=1
+      - DB_ENGINE=django.db.backends.postgresql
+      - DB_NAME=audio_db
+      - DB_USER=tunglh_user
+      - DB_PASSWORD=tunglh_pass
+      - DB_HOST=postgres-db
+      - DB_PORT=5432
+    depends_on:
+      postgres-db:
+        condition: service_healthy
+
+  camera-service:
+    build: ./camera-service
+    ports:
+      - "8016:8000"
+    command: sh -c "python manage.py makemigrations app && python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
+    volumes:
+      - ./camera-service:/app
+    environment:
+      - PYTHONUNBUFFERED=1
+      - DB_ENGINE=django.db.backends.postgresql
+      - DB_NAME=camera_db
+      - DB_USER=tunglh_user
+      - DB_PASSWORD=tunglh_pass
+      - DB_HOST=postgres-db
+      - DB_PORT=5432
+    depends_on:
+      postgres-db:
+        condition: service_healthy
+
+  smartwatch-service:
+    build: ./smartwatch-service
+    ports:
+      - "8017:8000"
+    command: sh -c "python manage.py makemigrations app && python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
+    volumes:
+      - ./smartwatch-service:/app
+    environment:
+      - PYTHONUNBUFFERED=1
+      - DB_ENGINE=django.db.backends.postgresql
+      - DB_NAME=smartwatch_db
+      - DB_USER=tunglh_user
+      - DB_PASSWORD=tunglh_pass
+      - DB_HOST=postgres-db
+      - DB_PORT=5432
+    depends_on:
+      postgres-db:
+        condition: service_healthy
+
+  gaming-gear-service:
+    build: ./gaming-gear-service
+    ports:
+      - "8018:8000"
+    command: sh -c "python manage.py makemigrations app && python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
+    volumes:
+      - ./gaming-gear-service:/app
+    environment:
+      - PYTHONUNBUFFERED=1
+      - DB_ENGINE=django.db.backends.postgresql
+      - DB_NAME=gaming_gear_db
+      - DB_USER=tunglh_user
+      - DB_PASSWORD=tunglh_pass
+      - DB_HOST=postgres-db
+      - DB_PORT=5432
+    depends_on:
+      postgres-db:
+        condition: service_healthy
+
+  appliance-service:
+    build: ./appliance-service
+    ports:
+      - "8019:8000"
+    command: sh -c "python manage.py makemigrations app && python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
+    volumes:
+      - ./appliance-service:/app
+    environment:
+      - PYTHONUNBUFFERED=1
+      - DB_ENGINE=django.db.backends.postgresql
+      - DB_NAME=appliance_db
+      - DB_USER=tunglh_user
+      - DB_PASSWORD=tunglh_pass
+      - DB_HOST=postgres-db
+      - DB_PORT=5432
+    depends_on:
+      postgres-db:
+        condition: service_healthy
+
+  network-device-service:
+    build: ./network-device-service
+    ports:
+      - "8020:8000"
+    command: sh -c "python manage.py makemigrations app && python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
+    volumes:
+      - ./network-device-service:/app
+    environment:
+      - PYTHONUNBUFFERED=1
+      - DB_ENGINE=django.db.backends.postgresql
+      - DB_NAME=network_device_db
+      - DB_USER=tunglh_user
+      - DB_PASSWORD=tunglh_pass
+      - DB_HOST=postgres-db
+      - DB_PORT=5432
+    depends_on:
+      postgres-db:
+        condition: service_healthy
+
+  office-device-service:
+    build: ./office-device-service
+    ports:
+      - "8021:8000"
+    command: sh -c "python manage.py makemigrations app && python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
+    volumes:
+      - ./office-device-service:/app
+    environment:
+      - PYTHONUNBUFFERED=1
+      - DB_ENGINE=django.db.backends.postgresql
+      - DB_NAME=office_device_db
+      - DB_USER=tunglh_user
+      - DB_PASSWORD=tunglh_pass
+      - DB_HOST=postgres-db
+      - DB_PORT=5432
+    depends_on:
+      postgres-db:
+        condition: service_healthy
+
+  storage-device-service:
+    build: ./storage-device-service
+    ports:
+      - "8022:8000"
+    command: sh -c "python manage.py makemigrations app && python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
+    volumes:
+      - ./storage-device-service:/app
+    environment:
+      - PYTHONUNBUFFERED=1
+      - DB_ENGINE=django.db.backends.postgresql
+      - DB_NAME=storage_device_db
+      - DB_USER=tunglh_user
+      - DB_PASSWORD=tunglh_pass
+      - DB_HOST=postgres-db
+      - DB_PORT=5432
+    depends_on:
+      postgres-db:
+        condition: service_healthy
+
   product-service:
     build: ./product-service
     ports:
@@ -180,6 +446,11 @@ services:
       - CART_SERVICE_URL=http://cart-service:8000
       - ORDER_SERVICE_URL=http://order-service:8000
       - AI_SERVICE_URL=http://ai-service:8000
+      - CATALOG_SERVICE_URL=http://catalog-service:8000
+      - LAPTOP_SERVICE_URL=http://laptop-service:8000
+      - MOBILE_SERVICE_URL=http://mobile-service:8000
+      - ENABLE_LAPTOP_SERVICE=true
+      - ENABLE_MOBILE_SERVICE=true
       - JWT_SECRET_KEY=tunglh-jwt-secret-key
       - JWT_ISSUER=tunglh-auth-service
       - JWT_AUDIENCE=tunglh-clients
