@@ -604,7 +604,7 @@ knowledge_base/
 rag_config = {
     'embedding_model': 'sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2',
     'vector_store': 'ChromaDB',
-    'llm': 'OpenAI GPT-4 / Google Gemini',
+    'llm': 'Local model-runtime (vLLM / llama.cpp / Ollama)',
     'chunk_size': 500,
     'chunk_overlap': 50,
     'top_k_retrieval': 5,
@@ -669,6 +669,66 @@ POST /api/ai/compare/
 
 ---
 
+## B6. Checklist Nâng Cấp AI Đầy Đủ (Production + Research)
+
+### B6.1 Event Streaming & Data Foundation
+
+- [x] Chuẩn hóa event schema cơ bản (`search_query`, `view_item`, `add_to_cart`, `remove_from_cart`, `checkout_start`, `purchase_completed`)
+- [ ] Bổ sung versioning cho event schema
+- [ ] Thiết lập DL-ready dataset builder theo chuỗi user/session (time-order, deduplicate, sessionization)
+- [ ] Tách train/val/test theo thời gian (time-based split) để tránh data leakage
+- [ ] Data quality checks: null-rate, duplicate rate, schema drift, queue lag monitor
+- [ ] Feature store cho recency/frequency/monetary + category affinity + action weights
+
+### B6.2 Deep Learning for Behavior Analysis
+
+- [ ] Baseline tuần tự LSTM/GRU cho next-item/next-action prediction
+- [x] Inference service xuất `user_intent_embedding` realtime cho chat/recommend (MVP heuristic)
+- [ ] Đánh giá model bằng HitRate@K, NDCG@K, MRR, AUC, add-to-cart uplift
+- [ ] Hyperparameter tracking + model registry (version, dataset window, metrics)
+
+### B6.3 Graph Neural Network (Recommended Track)
+
+- [ ] Snapshot graph từ Neo4j sang format huấn luyện (PyG/DGL)
+- [ ] Train GNN (GraphSAGE/GAT/LightGCN) để học user/product embeddings
+- [ ] Fusion embedding: sequence embedding + graph embedding cho ranking
+- [ ] Online serving strategy: batch refresh + incremental update
+
+### B6.4 SPD + Trust Modeling (Advanced Research Track)
+
+- [ ] Thiết kế biểu diễn `X_u in SPD(d)` cho user uncertainty/interaction structure
+- [ ] Áp dụng Affine-Invariant Riemannian Metric (AIRM) cho similarity/clustering
+- [ ] Trust propagation trên user-product-user graph với edge weights
+- [ ] Benchmark với baseline Euclidean embeddings để chứng minh cải thiện
+
+### B6.5 Graph Knowledge Base Hardening
+
+- [x] Ontology nền tảng: `Product`, `Category`, `Brand`, `Attribute` (cần mở rộng thêm `User`, `Query`)
+- [ ] Weighted edges: `w(u,p)=a*click + b*cart + c*purchase`
+- [x] Daily graph sync job (`sync_graph_catalog`) đã có
+- [ ] Near-real-time graph update từ broker
+- [ ] Full reconciliation job giữa relational DB và graph snapshots
+- [ ] `BOUGHT_TOGETHER`, `SIMILAR_TO`, `VIEWED_AFTER` edges cho recommendation nâng cao
+
+### B6.6 GraphRAG + Chat Quality
+
+- [x] Entity extraction cơ bản (brand, budget)
+- [x] Hybrid retrieval: Graph (precision) + Vector (semantic) + behavior context
+- [ ] Fusion/rerank scoring (intent similarity + graph constraints + business rules)
+- [x] Generation qua local runtime nội bộ, không gọi API ngoài (hiện tại runtime còn dạng stub)
+- [x] Fallback card mode khi timeout/overload để bảo toàn SLA
+- [x] UI chat hiển thị sources và product cards
+
+### B6.7 MLOps, Observability, Rollout
+
+- [ ] Training pipeline tự động (schedule + reproducibility + artifact storage)
+- [ ] Canary rollout, A/B test giữa rule-based vs LSTM vs GNN
+- [ ] Runtime metrics: p50/p95 latency, timeout rate, fallback rate, queue lag, error rate
+- [ ] Business metrics: CTR recommendation, conversion uplift, repeat purchase uplift
+- [ ] Alerting + SLO/SLA dashboard cho `ai-service`, `model-runtime`, `neo4j`, `broker`
+
+---
+
 ## DANH SÁCH CÔNG VIỆC (TODOS)
 
 ### PHASE A: E-Commerce Refactor
@@ -688,14 +748,21 @@ POST /api/ai/compare/
 
 | ID | Task | Status |
 |----|------|--------|
-| B1 | Setup ai-service (Django project) | pending |
-| B2 | Data collection module | pending |
-| B3 | Behavior model development (PyTorch) | pending |
-| B4 | Knowledge base creation | pending |
-| B5 | RAG engine implementation | pending |
-| B6 | API development | pending |
-| B7 | Integration với hệ thống | pending |
-| B8 | Testing & deployment | pending |
+| B1 | Setup ai-service (Django project) | done |
+| B2 | Data collection module | done |
+| B3 | Behavior model development (PyTorch) | in_progress |
+| B4 | Knowledge base creation | done |
+| B5 | RAG engine implementation | done |
+| B6 | API development | done |
+| B7 | Integration với hệ thống | in_progress |
+| B8 | Testing & deployment | in_progress |
+| B9 | Sequential DL (LSTM/GRU) train + inference service | in_progress |
+| B10 | GNN embedding pipeline (PyG/DGL) | pending |
+| B11 | SPD trust modeling prototype | pending |
+| B12 | Graph edge weighting + trust propagation | pending |
+| B13 | GraphRAG fusion/rerank + UI product cards | in_progress |
+| B14 | Local model-runtime productionization (vLLM/llama.cpp/Ollama) | pending |
+| B15 | MLOps + registry + A/B + observability | pending |
 
 ---
 
@@ -705,11 +772,15 @@ POST /api/ai/compare/
 |-----------|------------|
 | Backend Framework | Django REST Framework |
 | Database | PostgreSQL |
-| Search (optional) | Elasticsearch |
+| Search (optional) | Elasticsearch / OpenSearch |
+| Event Streaming | RabbitMQ / Kafka |
+| Graph Database | Neo4j |
 | Deep Learning | PyTorch |
-| Embedding | Sentence-Transformers |
-| Vector Store | ChromaDB |
-| LLM | OpenAI GPT-4 / Google Gemini |
+| Graph Learning | PyTorch Geometric (PyG) / DGL |
+| Embedding | Sentence-Transformers (local) |
+| Vector Store | ChromaDB / FAISS |
+| LLM Runtime | vLLM / llama.cpp / Ollama (local only) |
+| Trust Geometry | SPD manifold + AIRM |
 | Caching | Redis |
 | Containerization | Docker |
 

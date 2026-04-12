@@ -17,7 +17,7 @@ except ImportError:
 try:
     from sentence_transformers import SentenceTransformer
     SENTENCE_TRANSFORMERS_AVAILABLE = True
-except ImportError:
+except Exception:
     SENTENCE_TRANSFORMERS_AVAILABLE = False
 
 

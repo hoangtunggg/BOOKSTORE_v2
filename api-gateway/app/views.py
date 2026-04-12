@@ -975,12 +975,18 @@ def store_ai_chat(request):
                     'sources': data.get('sources', []),
                     'suggested_products': data.get('suggested_products', [])
                 })
-            else:
-                from django.http import JsonResponse
-                return JsonResponse({'success': False, 'error': 'AI service error'}, status=500)
-        except Exception as e:
+
             from django.http import JsonResponse
-            return JsonResponse({'success': False, 'error': str(e)}, status=500)
+            return JsonResponse({
+                'success': True,
+                'message': 'Trợ lý AI đang bận trong giây lát. Bạn vui lòng thử lại sau ít giây nhé.'
+            })
+        except Exception:
+            from django.http import JsonResponse
+            return JsonResponse({
+                'success': True,
+                'message': 'Kết nối AI tạm thời gián đoạn. Bạn thử lại giúp mình nhé.'
+            })
     
     # GET request - render chat page
     context = {

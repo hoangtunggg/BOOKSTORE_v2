@@ -46,6 +46,10 @@
 .chat-message.user .message-content { background-color: var(--brand-primary) !important; color: white; margin-left: 20%; }
 .chat-message.assistant .message-content { margin-right: 20%; }
 #chat-messages { scroll-behavior: smooth; }
+.chat-cards { margin-right: 20%; margin-top: -8px; }
+.chat-card { border:1px solid var(--border-color); border-radius:12px; padding:10px 12px; margin-bottom:8px; background:rgba(255,255,255,.02); }
+.chat-card .name { font-weight:600; }
+.chat-card .meta { font-size:.9rem; color:var(--text-muted); }
 </style>
 
 <script>
@@ -80,7 +84,15 @@ document.addEventListener('DOMContentLoaded', function() {
             body: `message=${encodeURIComponent(message)}`
         })
         .then(response => response.json())
-        .then(data => addMessage('assistant', data.success ? data.message : 'Xin lỗi, đã có lỗi xảy ra.'))
+        .then(data => {
+            addMessage('assistant', data.success ? data.message : 'Xin lỗi, đã có lỗi xảy ra.');
+            if (data.success && Array.isArray(data.suggested_products) && data.suggested_products.length > 0) {
+                addProductCards(data.suggested_products);
+            }
+            if (data.success && Array.isArray(data.sources) && data.sources.length > 0) {
+                addSources(data.sources);
+            }
+        })
         .catch(() => addMessage('assistant', 'Không thể kết nối server. Vui lòng thử lại.'));
     }
 
@@ -90,6 +102,33 @@ document.addEventListener('DOMContentLoaded', function() {
         const label = role === 'user' ? 'Bạn' : 'Trợ lý AI';
         const bgClass = role === 'user' ? '' : '';
         div.innerHTML = `<div class="message-content ${bgClass} rounded p-3 mb-3"><strong>${label}:</strong><p class="mb-0 mt-2">${content.replace(/\n/g, '<br>')}</p></div>`;
+        chatMessages.appendChild(div);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function addProductCards(products) {
+        const wrap = document.createElement('div');
+        wrap.className = 'chat-cards';
+        const top = document.createElement('div');
+        top.className = 'small text-muted mb-2';
+        top.textContent = 'Sản phẩm gợi ý';
+        wrap.appendChild(top);
+        products.slice(0, 5).forEach(p => {
+            const card = document.createElement('div');
+            card.className = 'chat-card';
+            const price = p.price !== undefined && p.price !== null ? Number(p.price).toLocaleString('vi-VN') + 'đ' : 'Liên hệ';
+            card.innerHTML = `<div class="name">${p.product_name || p.name || 'Sản phẩm'}</div><div class="meta">${p.brand || ''} ${p.category ? '· ' + p.category : ''}</div><div class="meta">Giá: ${price}</div>`;
+            wrap.appendChild(card);
+        });
+        chatMessages.appendChild(wrap);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function addSources(sources) {
+        const div = document.createElement('div');
+        div.className = 'chat-cards';
+        const txt = sources.slice(0, 3).map(s => s.title || s.source).filter(Boolean).join(' · ');
+        div.innerHTML = `<div class="small text-muted">Nguồn tham chiếu: ${txt}</div>`;
         chatMessages.appendChild(div);
         chatMessages.scrollTop = chatMessages.scrollHeight;
     }
