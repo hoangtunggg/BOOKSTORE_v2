@@ -17,6 +17,19 @@
     {% block extra_css %}{% endblock %}
 </head>
 <body>
+    <div class="market-utility py-1">
+        <div class="container d-flex justify-content-between align-items-center">
+            <div class="d-flex gap-3">
+                <a href="#" class="utility-link">Kênh người bán</a>
+                <a href="#" class="utility-link">Tải ứng dụng</a>
+                <a href="#" class="utility-link">Kết nối</a>
+            </div>
+            <div class="d-flex gap-3">
+                <a href="#" class="utility-link">Thông báo</a>
+                <a href="#" class="utility-link">Hỗ trợ</a>
+            </div>
+        </div>
+    </div>
     <div class="topbar">
         <div class="container d-flex justify-content-between">
             <span><i class="bi bi-lightning-charge-fill me-1"></i>Siêu deal mỗi ngày · Giao nhanh toàn quốc</span>
@@ -24,17 +37,62 @@
         </div>
     </div>
 
+    <div class="header-main">
+        <div class="container">
+            <div class="row g-2 align-items-center">
+                <div class="col-lg-2 col-md-3">
+                    <a class="navbar-brand brand-name mb-0" href="{% url 'store_home' %}"><i class="bi bi-stars"></i> NovaMart</a>
+                </div>
+                <div class="col-lg-7 col-md-6">
+                    <form class="header-search d-flex" method="get" action="{% url 'store_products' %}">
+                        <input type="text" class="form-control" name="q" placeholder="Tìm sản phẩm, thương hiệu, danh mục..." value="{{ request.GET.q }}">
+                        <button class="btn btn-primary-custom px-4" type="submit"><i class="bi bi-search"></i></button>
+                    </form>
+                    <div class="d-flex flex-wrap gap-2 mt-2">
+                        <span class="header-chip">Freeship 0đ</span>
+                        <span class="header-chip">Voucher hot</span>
+                        <span class="header-chip">Deal công nghệ</span>
+                        <span class="header-chip">Hàng mới về</span>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-3">
+                    <div class="d-flex justify-content-end align-items-center gap-3">
+                        {% if customer %}
+                            <a class="nav-link position-relative mb-0" href="{% url 'store_cart' %}">
+                                <i class="bi bi-cart3 fs-5"></i>{% if cart_count > 0 %}<span class="cart-badge">{{ cart_count }}</span>{% endif %}
+                            </a>
+                            <div class="dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown"><i class="bi bi-person-circle me-1"></i>{{ customer.name }}</a>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li><a class="dropdown-item" href="{% url 'store_profile' %}">Tài khoản của tôi</a></li>
+                                    <li><a class="dropdown-item" href="{% url 'store_orders' %}">Đơn hàng của tôi</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item" href="{% url 'store_logout' %}">Đăng xuất</a></li>
+                                </ul>
+                            </div>
+                        {% else %}
+                            <a class="nav-link" href="{% url 'store_login' %}">Đăng nhập</a>
+                            <a class="btn btn-primary-custom btn-sm" href="{% url 'store_register' %}">Đăng ký</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <nav class="navbar navbar-expand-lg navbar-custom sticky-top">
         <div class="container">
-            <a class="navbar-brand brand-name" href="{% url 'store_home' %}"><i class="bi bi-stars"></i> NovaMart</a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"><span class="navbar-toggler-icon"></span></button>
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav me-auto">
                     <li class="nav-item"><a class="nav-link" href="{% url 'store_home' %}"><i class="bi bi-house me-1"></i>Trang chủ</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{% url 'store_products' %}"><i class="bi bi-grid me-1"></i>Sản phẩm</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'store_products' %}"><i class="bi bi-grid me-1"></i>Tất cả sản phẩm</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'store_laptops' %}"><i class="bi bi-laptop me-1"></i>Laptop</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'store_mobiles' %}"><i class="bi bi-phone me-1"></i>Điện thoại</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'store_ai_chat' %}"><i class="bi bi-robot me-1"></i>AI tư vấn</a></li>
                     {% if categories_nav %}
                     <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown"><i class="bi bi-tags me-1"></i>Danh mục</a>
+                        <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown"><i class="bi bi-tags me-1"></i>Danh mục khác</a>
                         <ul class="dropdown-menu">
                             {% for cat in categories_nav %}<li><a class="dropdown-item" href="{% url 'store_products' %}?category={{ cat.id }}">{{ cat.name }}</a></li>{% endfor %}
                         </ul>
@@ -43,30 +101,21 @@
                 </ul>
                 <form class="d-none d-lg-flex me-3" method="get" action="{% url 'store_products' %}">
                     <div class="input-group">
-                        <input type="text" class="form-control" name="q" placeholder="Tìm sản phẩm..." value="{{ request.GET.q }}">
+                        <input type="text" class="form-control" name="q" placeholder="Tìm nhanh..." value="{{ request.GET.q }}">
                         <button class="btn btn-primary-custom" type="submit"><i class="bi bi-search"></i></button>
                     </div>
                 </form>
-                <ul class="navbar-nav">
-                    {% if customer %}
-                        <li class="nav-item position-relative"><a class="nav-link" href="{% url 'store_cart' %}"><i class="bi bi-cart3 fs-5"></i>{% if cart_count > 0 %}<span class="cart-badge">{{ cart_count }}</span>{% endif %}</a></li>
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown"><i class="bi bi-person-circle me-1"></i>{{ customer.name }}</a>
-                            <ul class="dropdown-menu dropdown-menu-end">
-                                <li><a class="dropdown-item" href="{% url 'store_profile' %}">Tài khoản của tôi</a></li>
-                                <li><a class="dropdown-item" href="{% url 'store_orders' %}">Đơn hàng của tôi</a></li>
-                                <li><hr class="dropdown-divider"></li>
-                                <li><a class="dropdown-item" href="{% url 'store_logout' %}">Đăng xuất</a></li>
-                            </ul>
-                        </li>
-                    {% else %}
-                        <li class="nav-item"><a class="nav-link" href="{% url 'store_login' %}">Đăng nhập</a></li>
-                        <li class="nav-item"><a class="btn btn-primary-custom btn-sm ms-2" href="{% url 'store_register' %}">Đăng ký</a></li>
-                    {% endif %}
-                </ul>
             </div>
         </div>
     </nav>
+
+    <div class="flash-sale-strip py-2">
+        <div class="container d-flex flex-wrap gap-4 justify-content-center">
+            <span class="flash-pill"><i class="bi bi-lightning-charge-fill"></i>Flash Sale 00:59:30</span>
+            <span class="flash-pill"><i class="bi bi-ticket-perforated"></i>Voucher 150K cho đơn từ 999K</span>
+            <span class="flash-pill"><i class="bi bi-truck"></i>Freeship toàn quốc hôm nay</span>
+        </div>
+    </div>
 
     <div class="container mt-3">
         {% if messages %}

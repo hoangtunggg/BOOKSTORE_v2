@@ -7,7 +7,7 @@
     <div class="container">
         <div class="row g-3 align-items-stretch">
             <div class="col-lg-8">
-                <div class="campaign-banner h-100 d-flex flex-column justify-content-center">
+                <div class="campaign-banner hero-image h-100 d-flex flex-column justify-content-center" style="background-image:url('https://images.unsplash.com/photo-1550009158-9ebf69173e03?auto=format&fit=crop&w=1400&q=80')">
                     <h2 class="fw-bold mb-2">NovaMart Mega Campaign</h2>
                     <p class="mb-3">Bứt phá mua sắm với ngàn deal đêm, công nghệ, lifestyle, phụ kiện.</p>
                     <div class="d-flex gap-2">
@@ -17,8 +17,16 @@
                 </div>
             </div>
             <div class="col-lg-4 d-flex flex-column gap-3">
-                <div class="campaign-banner"><h5>Flash Deals</h5><p>Giảm sâu theo khung giờ.</p><a href="{% url 'store_products' %}" class="btn btn-sm btn-primary-custom">Săn ngay</a></div>
-                <div class="campaign-banner"><h5>Hàng mới về</h5><p>Bộ sưu tập mới mỗi tuần.</p><a href="{% url 'store_products' %}" class="btn btn-sm btn-primary-custom">Khám phá</a></div>
+                <div class="campaign-banner mini-image" style="background-image:url('https://images.unsplash.com/photo-1510557880182-3d4d3cba35a5?auto=format&fit=crop&w=900&q=80')">
+                    <h5>Flash Deals</h5>
+                    <p>Giảm sâu theo khung giờ.</p>
+                    <a href="{% url 'store_products' %}" class="btn btn-sm btn-primary-custom">Săn ngay</a>
+                </div>
+                <div class="campaign-banner mini-image" style="background-image:url('https://images.unsplash.com/photo-1593642702821-c8da6771f0c6?auto=format&fit=crop&w=900&q=80')">
+                    <h5>Hàng mới về</h5>
+                    <p>Bộ sưu tập mới mỗi tuần.</p>
+                    <a href="{% url 'store_products' %}" class="btn btn-sm btn-primary-custom">Khám phá</a>
+                </div>
             </div>
         </div>
     </div>
@@ -35,7 +43,9 @@
             <div class="col-6 col-md-3 col-lg-2">
                 <a href="{% url 'store_products' %}?category={{ cat.id }}" class="text-decoration-none">
                     <div class="cat-item h-100">
-                        <div class="cat-icon"><i class="bi bi-grid"></i></div>
+                        <div class="cat-icon">
+                            <i class="bi bi-{% cycle 'phone' 'laptop' 'watch' 'headphones' 'camera' 'router' 'tablet' 'speaker' 'joystick' 'mouse2' 'tv' 'watch' %}"></i>
+                        </div>
                         <div class="cat-label">{{ cat.name }}</div>
                     </div>
                 </a>
