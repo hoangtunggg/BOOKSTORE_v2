@@ -26,8 +26,11 @@ class ChatEngine:
         self.kb_path = Path(__file__).parent.parent / 'knowledge_base' / 'documents'
         self.chroma_path = os.environ.get('CHROMA_PERSIST_DIR', '/app/chroma_db')
         self.embedding_model_name = os.environ.get('EMBEDDING_MODEL', 'sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2')
+        self.enable_embeddings = os.environ.get('AI_ENABLE_EMBEDDINGS', '0').lower() in {'1', 'true', 'yes'}
         self.runtime_url = getattr(settings, 'MODEL_RUNTIME_URL', 'http://model-runtime:8001')
         self.runtime_timeout = getattr(settings, 'MODEL_RUNTIME_TIMEOUT', 6)
+        self.product_service_url = getattr(settings, 'PRODUCT_SERVICE_URL', 'http://product-service:8000')
+        self.product_service_path = os.environ.get('PRODUCT_SERVICE_PATH', '/products/')
 
         self.embedding_model = None
         self.chroma_client = None
@@ -36,13 +39,13 @@ class ChatEngine:
         self._initialize()
 
     def _initialize(self):
-        if SENTENCE_TRANSFORMERS_AVAILABLE:
+        if self.enable_embeddings and SENTENCE_TRANSFORMERS_AVAILABLE:
             try:
                 self.embedding_model = SentenceTransformer(self.embedding_model_name)
             except Exception:
                 self.embedding_model = None
 
-        if CHROMA_AVAILABLE:
+        if self.enable_embeddings and CHROMA_AVAILABLE:
             try:
                 self.chroma_client = chromadb.Client(ChromaSettings(chroma_db_impl='duckdb+parquet', persist_directory=self.chroma_path, anonymized_telemetry=False))
                 self.collection = self.chroma_client.get_or_create_collection(name='knowledge_base', metadata={'hnsw:space': 'cosine'})
@@ -110,15 +113,17 @@ class ChatEngine:
         relevant_docs = self.search_knowledge(message, limit=3)
         entities = self._extract_entities(message)
         graph_candidates = self.graph_client.find_products(brand=entities.get('brand'), max_price=entities.get('max_price'), category_id=entities.get('category_id'), limit=8)
+        catalog_candidates = self._fetch_catalog_candidates(message=message, entities=entities, limit=8)
+        product_candidates = self._merge_candidates(graph_candidates, catalog_candidates, limit=8)
 
-        context = self._build_context(relevant_docs, behavior, recent_events, graph_candidates)
-        generated = self._generate_with_local_runtime(message, context, graph_candidates)
+        context = self._build_context(relevant_docs, behavior, recent_events, product_candidates)
+        generated = self._generate_with_local_runtime(message, context, product_candidates)
         if generated.get('mode') == 'fallback_cards':
             return {
                 'message': generated['message'],
                 'sources': [{'source': d['source'], 'title': d['title']} for d in relevant_docs],
                 'behavior_context': self._serialize_behavior(behavior) if behavior else {},
-                'suggested_products': graph_candidates[:5],
+                'suggested_products': product_candidates[:5],
                 'mode': 'fallback_cards'
             }
 
@@ -126,7 +131,7 @@ class ChatEngine:
             'message': generated['message'],
             'sources': [{'source': d['source'], 'title': d['title']} for d in relevant_docs],
             'behavior_context': self._serialize_behavior(behavior) if behavior else {},
-            'suggested_products': graph_candidates[:5],
+            'suggested_products': product_candidates[:5],
             'mode': 'llm'
         }
 
@@ -141,7 +146,79 @@ class ChatEngine:
         m = re.search(r'dưới\s*(\d+)\s*triệu', txt)
         if m:
             max_price = int(m.group(1)) * 1_000_000
-        return {'brand': brand, 'max_price': max_price, 'category_id': None}
+        if max_price is None:
+            any_budget = re.search(r'(\d+)\s*triệu', txt)
+            if any_budget:
+                max_price = int(any_budget.group(1)) * 1_000_000
+        return {'brand': brand, 'max_price': max_price, 'category_id': None, 'raw_text': txt}
+
+    def _fetch_catalog_candidates(self, message: str, entities: Dict, limit: int) -> List[Dict]:
+        params = {'status': 'active'}
+        if entities.get('max_price'):
+            params['max_price'] = entities['max_price']
+
+        keyword = self._extract_catalog_keyword(message, entities.get('raw_text', ''))
+        if keyword:
+            params['q'] = keyword
+
+        try:
+            response = requests.get(
+                f"{self.product_service_url}{self.product_service_path}",
+                params=params,
+                timeout=4,
+            )
+            response.raise_for_status()
+            payload = response.json()
+        except requests.RequestException:
+            return []
+
+        items = payload.get('results', payload) if isinstance(payload, dict) else payload
+        if not isinstance(items, list):
+            return []
+
+        mapped: List[Dict] = []
+        for p in items[:limit]:
+            if not isinstance(p, dict):
+                continue
+            price = p.get('current_price')
+            if price is None:
+                price = p.get('sale_price')
+            if price is None:
+                price = p.get('base_price', 0)
+            mapped.append({
+                'product_id': p.get('id'),
+                'product_name': p.get('name', ''),
+                'price': float(price or 0),
+                'brand': p.get('brand_name', ''),
+                'category': p.get('category_name', ''),
+            })
+        return mapped
+
+    def _extract_catalog_keyword(self, message: str, lower_text: str) -> str:
+        if 'laptop' in lower_text:
+            return 'laptop'
+        if 'điện thoại' in lower_text or 'dien thoai' in lower_text:
+            return 'điện thoại'
+        if 'tai nghe' in lower_text:
+            return 'tai nghe'
+        if 'đồng hồ' in lower_text or 'dong ho' in lower_text:
+            return 'đồng hồ'
+        words = [w for w in re.findall(r'[a-zA-ZÀ-ỹ0-9]+', message) if len(w) > 2]
+        return ' '.join(words[:4]).strip()
+
+    def _merge_candidates(self, primary: List[Dict], secondary: List[Dict], limit: int) -> List[Dict]:
+        merged: List[Dict] = []
+        seen = set()
+        for p in (primary or []) + (secondary or []):
+            pid = p.get('product_id')
+            key = pid if pid is not None else (p.get('product_name', '').lower(), int(float(p.get('price') or 0)))
+            if key in seen:
+                continue
+            seen.add(key)
+            merged.append(p)
+            if len(merged) >= limit:
+                break
+        return merged
 
     def _build_context(self, docs: List[Dict], behavior: Optional[object], recent_events: Optional[List[Dict]], graph_candidates: List[Dict]) -> str:
         parts = []

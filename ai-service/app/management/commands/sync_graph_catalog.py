@@ -14,7 +14,7 @@ class Command(BaseCommand):
             return
 
         try:
-            response = requests.get(f"{settings.PRODUCT_SERVICE_URL}/api/products/", timeout=8)
+            response = requests.get(f"{settings.PRODUCT_SERVICE_URL}/products/", timeout=8)
             response.raise_for_status()
             products = response.json().get('results', response.json())
         except Exception as exc:
@@ -27,9 +27,17 @@ class Command(BaseCommand):
                 pid = p.get('id')
                 if not pid:
                     continue
-                category = p.get('category') or {}
-                brand = p.get('brand') or {}
+                category_raw = p.get('category')
+                brand_raw = p.get('brand')
                 attrs = p.get('attributes') or {}
+                category_id = category_raw if isinstance(category_raw, int) else (category_raw or {}).get('id', 0)
+                category_name = p.get('category_name', '')
+                if not category_name and isinstance(category_raw, dict):
+                    category_name = category_raw.get('name', '')
+                brand_id = brand_raw if isinstance(brand_raw, int) else (brand_raw or {}).get('id', 0)
+                brand_name = p.get('brand_name', '')
+                if not brand_name and isinstance(brand_raw, dict):
+                    brand_name = brand_raw.get('name', '')
 
                 session.run(
                     """
@@ -45,10 +53,10 @@ class Command(BaseCommand):
                     product_id=pid,
                     name=p.get('name', ''),
                     price=float(p.get('price') or 0),
-                    category_id=category.get('id', 0),
-                    category_name=category.get('name', 'unknown'),
-                    brand_id=brand.get('id', 0),
-                    brand_name=brand.get('name', 'unknown'),
+                    category_id=category_id,
+                    category_name=category_name or 'unknown',
+                    brand_id=brand_id,
+                    brand_name=brand_name or 'unknown',
                 )
 
                 for k, v in attrs.items() if isinstance(attrs, dict) else []:

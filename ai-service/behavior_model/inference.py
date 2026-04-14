@@ -298,7 +298,7 @@ class ProductRecommender:
                 params['max_price'] = budget
             
             response = requests.get(
-                f"{settings.PRODUCT_SERVICE_URL}/api/products/",
+                f"{settings.PRODUCT_SERVICE_URL}/products/",
                 params=params,
                 timeout=5
             )

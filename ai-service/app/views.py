@@ -1,4 +1,6 @@
 import uuid
+import logging
+import time
 from django.db import IntegrityError
 import requests
 from django.conf import settings
@@ -13,6 +15,8 @@ from .serializers import (
     EventIngestSerializer,
 )
 from behavior_model.sequential import SequenceBehaviorService
+
+logger = logging.getLogger(__name__)
 
 
 class AnalyzeBehaviorView(APIView):
@@ -159,6 +163,7 @@ class RecommendView(APIView):
 
 class ChatView(APIView):
     def post(self, request):
+        started_at = time.time()
         serializer = ChatRequestSerializer(data=request.data)
         if not serializer.is_valid():
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
@@ -166,6 +171,12 @@ class ChatView(APIView):
         customer_id = serializer.validated_data['customer_id']
         message = serializer.validated_data['message']
         session_id = serializer.validated_data.get('session_id', str(uuid.uuid4()))
+        logger.info(
+            "ai_chat.request_received customer_id=%s session_id=%s message_len=%s",
+            customer_id,
+            session_id,
+            len(message),
+        )
 
         ConversationHistory.objects.create(customer_id=customer_id, session_id=session_id, role='user', content=message)
 
@@ -180,6 +191,13 @@ class ChatView(APIView):
                 'event_type', 'product_id', 'category_id', 'brand_id', 'event_time'
             )[:30]
         )
+        logger.info(
+            "ai_chat.context_loaded customer_id=%s history_count=%s has_behavior=%s recent_events=%s",
+            customer_id,
+            len(history),
+            bool(behavior),
+            len(recent_events),
+        )
 
         from rag_engine.chat_engine import ChatEngine
         response = ChatEngine().chat(
@@ -188,6 +206,14 @@ class ChatView(APIView):
             behavior=behavior,
             recent_events=recent_events,
         )
+        logger.info(
+            "ai_chat.engine_completed customer_id=%s session_id=%s mode=%s suggested_products=%s sources=%s",
+            customer_id,
+            session_id,
+            response.get('mode', 'llm'),
+            len(response.get('suggested_products', [])),
+            len(response.get('sources', [])),
+        )
 
         ConversationHistory.objects.create(
             customer_id=customer_id,
@@ -195,6 +221,12 @@ class ChatView(APIView):
             role='assistant',
             content=response['message'],
             metadata={'retrieved_docs': response.get('sources', []), 'behavior_context': response.get('behavior_context', {}), 'mode': response.get('mode', 'llm')},
+        )
+        logger.info(
+            "ai_chat.response_sent customer_id=%s session_id=%s latency_ms=%.2f",
+            customer_id,
+            session_id,
+            (time.time() - started_at) * 1000,
         )
 
         return Response({

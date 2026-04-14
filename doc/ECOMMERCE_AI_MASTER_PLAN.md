@@ -682,7 +682,7 @@ POST /api/ai/compare/
 
 ### B6.2 Deep Learning for Behavior Analysis
 
-- [ ] Baseline tuần tự LSTM/GRU cho next-item/next-action prediction
+- [x] Baseline tuần tự nâng cấp (SASRec-like Transformer + sequence intent embedding service)
 - [x] Inference service xuất `user_intent_embedding` realtime cho chat/recommend (MVP heuristic)
 - [ ] Đánh giá model bằng HitRate@K, NDCG@K, MRR, AUC, add-to-cart uplift
 - [ ] Hyperparameter tracking + model registry (version, dataset window, metrics)
